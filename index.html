@@ -4,6 +4,32 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Jadwal Barista KM 2027</title>
+
+  <!-- Open Graph / WhatsApp Link Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Kopi Menara" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:title" content="Jadwal Barista 2027 — Kopi Menara" />
+  <meta
+    property="og:description"
+    content="Ngopi Berkah Di Bawah Menara — Pantau rotasi shift Pagi, Siang, dan Libur tim barista Kopi Menara 2027 beserta rekap dan kalender bulanan."
+  />
+  <meta
+    property="og:url"
+    content="https://ysfgit1.github.io/shift/"
+  />
+  <meta
+    property="og:image"
+    content="https://ysfgit1.github.io/shift/preview.png"
+  />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta
+    property="og:image:alt"
+    content="Banner Jadwal Barista 2027 Kopi Menara"
+  />
+
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -15,7 +41,8 @@
       <h3>Jadwal Operasional Barista 2027</h3>
       <p id="status" class="status">Menyiapkan data...</p>
     </header>
-<section class="controls" aria-label="Filter dan highlight jadwal">
+
+    <section class="controls" aria-label="Filter dan highlight jadwal">
       <div class="control-item">
         <label for="filter-bulan">Pilih Bulan</label>
         <select id="filter-bulan">
@@ -32,9 +59,16 @@
           <option value="Ahmad">Ahmad</option>
         </select>
       </div>
+
+      <div class="control-item">
+        <label for="btn-share-jadwal">Bagikan</label>
+        <button id="btn-share-jadwal" type="button" class="btn-share">
+          Bagikan Jadwal
+        </button>
+      </div>
     </section>
+
     <section id="jadwal-list" class="grid" aria-live="polite"></section>
-    <section id="jadwal-list" class="grid"></section>
     <footer id="footer-summary" class="footer-card" aria-label="Ringkasan dan Kalender Bulanan"></footer>
   </main>
 

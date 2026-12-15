@@ -2,6 +2,7 @@
 // KONFIGURASI ENDPOINT & ELEMEN HALAMAN
 // ==========================================
 const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzgYr-Jeow7e62lDSzKeR47YI6Y-rv9dRH51L6ZD05dwiWMHN4gtqAZB2KzsxDRwEDG/exec";
+const URL_WEB_JADWAL = "https://ysfgit1.github.io/shift/";
 
 const CACHE_KEY = "jdwl27_cache_v1";
 const CACHE_DURATION = 5 * 60 * 1000; // 5 menit
@@ -11,6 +12,7 @@ const listEl = document.getElementById("jadwal-list");
 const bulanSelect = document.getElementById("filter-bulan");
 const baristaSelect = document.getElementById("filter-barista");
 const footerEl = document.getElementById("footer-summary");
+const shareBtn = document.getElementById("btn-share-jadwal");
 
 const BARISTA_UTAMA = ["Yusuf", "Diki", "Ahmad"];
 
@@ -289,6 +291,77 @@ function adalahTanggalTargetKombo(item) {
 
 
 // ==========================================
+// SHARE JADWAL HARIAN (WEB SHARE + CLIPBOARD)
+// ==========================================
+function susunTeksShareHarian(item) {
+  const tanggal = item.tanggal ?? item.Tanggal ?? "-";
+  const pagi = item.pagi ?? item.Pagi ?? "-";
+  const siang = item.siang ?? item.Siang ?? "-";
+  const libur = item.libur ?? item.Libur ?? "-";
+  const judulHari = formatTanggalDenganHari(tanggal);
+
+  return [
+    `*Jadwal Barista Kopi Menara*`,
+    `📅 *${judulHari}*`,
+    "",
+    `☀️ *Pagi:* ${pagi}`,
+    `🌤️ *Siang:* ${siang}`,
+    `🌿 *Libur:* ${libur}`,
+    "",
+    `🔗 Sumber web: ${URL_WEB_JADWAL}`,
+  ].join("\n");
+}
+
+
+async function kirimShareTeks(teksShare) {
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: "Jadwal Barista KM 2027 — Kopi Menara",
+        text: teksShare,
+        url: URL_WEB_JADWAL,
+      });
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  }
+
+  try {
+    await navigator.clipboard.writeText(teksShare);
+    setStatus("Jadwal harian & link web disalin ke clipboard. Siap ditempel.");
+  } catch {
+    setStatus("Gagal membuka menu share; salin manual dari halaman.", true);
+  }
+}
+
+
+function dapatkanJadwalTersaringAktif() {
+  const bulanDipilih = bulanSelect ? bulanSelect.value : "all";
+  const baristaDipilih = baristaSelect ? baristaSelect.value : "all";
+
+  return semuaJadwal.filter(item => {
+    const tanggal = item.tanggal ?? item.Tanggal ?? "";
+    const cocokBulan =
+      bulanDipilih === "all" || ambilKodeBulan(tanggal) === bulanDipilih;
+
+    if (!cocokBulan) return false;
+    if (!baristaDipilih || baristaDipilih === "all") return true;
+
+    const pagi = item.pagi ?? item.Pagi ?? "";
+    const siang = item.siang ?? item.Siang ?? "";
+    const libur = item.libur ?? item.Libur ?? "";
+
+    return (
+      cocokNamaBarista(pagi, baristaDipilih) ||
+      cocokNamaBarista(siang, baristaDipilih) ||
+      cocokNamaBarista(libur, baristaDipilih)
+    );
+  });
+}
+
+
+// ==========================================
 // FILTER JADWAL, STATUS & FOOTER
 // ==========================================
 function terapkanFilterDanRender() {
@@ -386,6 +459,17 @@ function renderJadwal(rows, baristaDipilih = "all") {
           <span class="shift-badge badge-libur">Libur</span>
           <span class="shift-nama">${liburAman}</span>
         </div>
+
+        <button
+          type="button"
+          class="btn-share-card"
+          data-tanggal="${escapeHTML(tanggal)}"
+          data-pagi="${escapeHTML(pagi)}"
+          data-siang="${escapeHTML(siang)}"
+          data-libur="${escapeHTML(libur)}"
+        >
+          Bagikan Hari Ini
+        </button>
 
       </article>
     `;
@@ -570,7 +654,7 @@ function setStatus(pesan, isError = false) {
 
 
 // ==========================================
-// EVENT LISTENER FILTER
+// EVENT LISTENER FILTER & SHARE
 // ==========================================
 if (bulanSelect) {
   bulanSelect.addEventListener(
@@ -584,6 +668,34 @@ if (baristaSelect) {
     "change",
     terapkanFilterDanRender
   );
+}
+
+if (listEl) {
+  listEl.addEventListener("click", async event => {
+    const tombolCard = event.target.closest(".btn-share-card");
+    if (!tombolCard) return;
+
+    const itemHarian = {
+      tanggal: tombolCard.dataset.tanggal || "-",
+      pagi: tombolCard.dataset.pagi || "-",
+      siang: tombolCard.dataset.siang || "-",
+      libur: tombolCard.dataset.libur || "-",
+    };
+
+    await kirimShareTeks(susunTeksShareHarian(itemHarian));
+  });
+}
+
+if (shareBtn) {
+  shareBtn.addEventListener("click", async () => {
+    const tersaring = dapatkanJadwalTersaringAktif();
+    if (!tersaring.length) {
+      setStatus("Tidak ada jadwal harian untuk dibagikan.", true);
+      return;
+    }
+
+    await kirimShareTeks(susunTeksShareHarian(tersaring[0]));
+  });
 }
 
 

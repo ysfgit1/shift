@@ -204,8 +204,7 @@ body {
   content: "";
   position: absolute;
 
-  /* Sesuaikan posisi dengan titik indikator */
-  left: 2;
+  left: 16px;
   top: 50%;
 
   width: 9px;
@@ -296,14 +295,15 @@ body {
     font-size: 0.78rem;
   }
 }
-  
+
 /* ==========================================
-   PREMIUM FILTER - KOPI MENARA
+   PREMIUM FILTER & SHARE CONTROLS - KOPI MENARA
    ========================================== */
 
 .controls {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  align-items: end;
   gap: 18px;
 
   position: relative;
@@ -379,34 +379,25 @@ body {
     transform 0.2s ease;
 }
 
-/* HOVER */
 .control-item select:hover {
   border-color: #B88950;
   background-color: #FFFEFC;
-
-  box-shadow:
-    0 4px 12px rgba(111, 70, 35, 0.09);
+  box-shadow: 0 4px 12px rgba(111, 70, 35, 0.09);
 }
 
-/* FOCUS */
 .control-item select:focus {
   outline: none;
-
   border-color: #B47A2E;
-
   box-shadow:
     0 0 0 4px rgba(180, 122, 46, 0.15),
     0 5px 14px rgba(58, 35, 19, 0.08);
-
   background-color: #FFFFFF;
 }
 
-/* ACTIVE */
 .control-item select:active {
   border-color: #8C592B;
 }
 
-/* DROPDOWN OPTIONS */
 .control-item select option {
   background-color: #FFFCF7;
   color: #382014;
@@ -415,7 +406,71 @@ body {
   padding: 12px;
 }
 
-/* RESPONSIVE */
+/* Tombol Utama Bagikan Jadwal */
+.btn-share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  width: 100%;
+  min-height: 58px;
+  padding: 13px 20px;
+
+  border: 1px solid rgba(244, 196, 94, 0.55);
+  border-radius: 15px;
+
+  background: linear-gradient(
+    125deg,
+    #382014 0%,
+    #8C4A14 52%,
+    #C26D19 100%
+  );
+  color: #FFF9EF;
+
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  cursor: pointer;
+
+  box-shadow:
+    0 6px 18px rgba(95, 48, 12, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.22s ease,
+    filter 0.22s ease;
+}
+
+.btn-share::before {
+  content: "↗";
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.btn-share:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow:
+    0 10px 24px rgba(95, 48, 12, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.btn-share:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 4px rgba(180, 122, 46, 0.24),
+    0 8px 20px rgba(95, 48, 12, 0.24);
+}
+
+.btn-share:active {
+  transform: translateY(0) scale(0.985);
+}
+
 @media (max-width: 600px) {
   .controls {
     grid-template-columns: 1fr;
@@ -433,6 +488,12 @@ body {
   .control-item label {
     font-size: 0.75rem;
   }
+
+  .btn-share {
+    min-height: 54px;
+    font-size: 0.94rem;
+    border-radius: 13px;
+  }
 }
 
 /* ==========================================
@@ -440,7 +501,6 @@ body {
    KHUSUS FILTER BULAN
    ========================================== */
 
-/* Kotak pilihan bulan */
 .control-item:first-child select {
   min-height: 58px;
   padding: 13px 48px 13px 52px;
@@ -482,7 +542,6 @@ body {
   transition: all 0.25s ease;
 }
 
-/* Hover */
 .control-item:first-child select:hover {
   border-color: #A66B2B;
 
@@ -496,7 +555,6 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
-/* Focus / ketika dropdown diklik */
 .control-item:first-child select:focus {
   border-color: #B47A2E;
 
@@ -507,7 +565,6 @@ body {
   background-color: #FFF9EF;
 }
 
-/* HP */
 @media (max-width: 600px) {
   .control-item:first-child select {
     min-height: 54px;
@@ -521,7 +578,6 @@ body {
    KEDAI KOPI MENARA
    ========================================== */
 
-/* Dropdown barista */
 .control-item:nth-child(2) select {
   appearance: none;
   -webkit-appearance: none;
@@ -542,7 +598,6 @@ body {
 
   background-color: #FFF9EF;
 
-  /* SVG ikon barista + panah dropdown */
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%23B47A2E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M5 21v-2a7 7 0 0 1 14 0v2'/%3E%3C/svg%3E"),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%237C512C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"),
@@ -578,7 +633,6 @@ body {
     transform 0.2s ease;
 }
 
-/* Hover effect */
 .control-item:nth-child(2) select:hover {
   border-color: #A66B2B;
 
@@ -592,7 +646,6 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
-/* Focus effect */
 .control-item:nth-child(2) select:focus {
   outline: none;
   border-color: #B47A2E;
@@ -602,7 +655,6 @@ body {
     0 7px 20px rgba(95, 59, 28, 0.12);
 }
 
-/* Dropdown options */
 .control-item:nth-child(2) select option {
   background: #FFFCF7;
   color: #382014;
@@ -610,7 +662,6 @@ body {
   padding: 12px;
 }
 
-/* Mobile */
 @media (max-width: 600px) {
   .control-item:nth-child(2) select {
     min-height: 54px;
@@ -625,18 +676,20 @@ body {
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
-  gap: 14px;
+  gap: 15px;
 }
 
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 15px 16px;
+  border-radius: 15px;
+  padding: 16px 17px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   box-shadow: var(--shadow);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 225px;
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
@@ -655,7 +708,7 @@ body {
   font-weight: 800;
   font-size: 1rem;
   color: var(--espresso);
-  padding-bottom: 6px;
+  padding-bottom: 8px;
   border-bottom: 1px dashed var(--border);
   display: flex;
   align-items: center;
@@ -667,9 +720,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 6px 9px;
-  border-radius: 9px;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 10px;
   background-color: var(--surface-soft);
   font-size: 0.93rem;
   transition: background-color 0.2s ease, transform 0.2s ease;
@@ -681,7 +734,7 @@ body {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  padding: 2px 8px;
+  padding: 3px 9px;
   border-radius: 999px;
   flex-shrink: 0;
 }
@@ -706,6 +759,56 @@ body {
   text-align: right;
 }
 
+/* Tombol Bagikan Hari Ini di dalam Card */
+.btn-share-card {
+  margin-top: 4px;
+  align-self: stretch;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  padding: 9px 14px;
+  border-radius: 11px;
+  border: 1px solid #DEC4A1;
+  background: linear-gradient(135deg, #FFFDF9 0%, #F7EBDA 100%);
+  color: #57351B;
+
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.015em;
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease,
+    box-shadow 0.2s ease;
+}
+
+.btn-share-card::before {
+  content: "↗";
+  font-size: 0.88rem;
+  line-height: 1;
+}
+
+.btn-share-card:hover {
+  background: linear-gradient(135deg, #FEF5E6 0%, #F0D9B5 100%);
+  border-color: #C27A2C;
+  box-shadow: 0 4px 12px rgba(140, 74, 20, 0.12);
+}
+
+.btn-share-card:focus-visible {
+  outline: none;
+  border-color: #B47A2E;
+  box-shadow: 0 0 0 3px rgba(180, 122, 46, 0.2);
+}
+
+.btn-share-card:active {
+  transform: scale(0.985);
+}
+
 /* Efek highlight untuk barista / kartu yang cocok */
 .card.is-matched {
   border: 1.5px solid var(--highlight-border);
@@ -716,6 +819,29 @@ body {
   background-color: var(--highlight-bg);
   border-left: 3.5px solid var(--highlight-border);
   font-weight: 700;
+}
+
+/* Ringankan efek berat di HP saat scroll banyak data (Semua Bulan) */
+@media (max-width: 640px) {
+  .grid {
+    gap: 12px;
+  }
+
+  .card {
+    padding: 15px 15px;
+    gap: 9px;
+    box-shadow: 0 2px 8px rgba(44, 24, 12, 0.06);
+  }
+
+  .card:hover {
+    transform: none;
+    box-shadow: 0 2px 8px rgba(44, 24, 12, 0.06);
+  }
+
+  .header .status {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 /* ==========================================
