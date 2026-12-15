@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jadwal Barista KM 2027</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>KOPI MENARA</h1>
+      <h2>Ngopi Berkah Di Bawah Menara</h2>
+      <h3>Jadwal Operasional Barista 2027</h3>
+      <p id="status" class="status">Menyiapkan data...</p>
+    </header>
+<section class="controls" aria-label="Filter dan highlight jadwal">
+      <div class="control-item">
+        <label for="filter-bulan">Pilih Bulan</label>
+        <select id="filter-bulan">
+          <option value="all">Semua Bulan</option>
+        </select>
+      </div>
+
+      <div class="control-item">
+        <label for="filter-barista">Pilih Barista</label>
+        <select id="filter-barista">
+          <option value="all">Semua Barista</option>
+          <option value="Diki">Diki</option>
+          <option value="Yusuf">Yusuf</option>
+          <option value="Ahmad">Ahmad</option>
+        </select>
+      </div>
+    </section>
+    <section id="jadwal-list" class="grid" aria-live="polite"></section>
+    <section id="jadwal-list" class="grid"></section>
+    <footer id="footer-summary" class="footer-card" aria-label="Ringkasan dan Kalender Bulanan"></footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
