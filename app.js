@@ -314,12 +314,15 @@ function susunTeksShareHarian(item) {
 
 
 async function kirimShareTeks(teksShare) {
+  const isiPesanLengkap = teksShare.includes(URL_WEB_JADWAL)
+    ? teksShare
+    : `${teksShare}\n\n🔗 Sumber web: ${URL_WEB_JADWAL}`;
+
   if (navigator.share) {
     try {
       await navigator.share({
-        title: "Jadwal Barista KM 2027 — Kopi Menara",
-        text: teksShare,
-        url: URL_WEB_JADWAL,
+        title: "Jadwal Barista 2027 — Kopi Menara",
+        text: isiPesanLengkap,
       });
       return;
     } catch (err) {
@@ -328,12 +331,13 @@ async function kirimShareTeks(teksShare) {
   }
 
   try {
-    await navigator.clipboard.writeText(teksShare);
+    await navigator.clipboard.writeText(isiPesanLengkap);
     setStatus("Jadwal harian & link web disalin ke clipboard. Siap ditempel.");
   } catch {
     setStatus("Gagal membuka menu share; salin manual dari halaman.", true);
   }
 }
+
 
 
 function dapatkanJadwalTersaringAktif() {
