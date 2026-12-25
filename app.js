@@ -4,7 +4,7 @@
 const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzgYr-Jeow7e62lDSzKeR47YI6Y-rv9dRH51L6ZD05dwiWMHN4gtqAZB2KzsxDRwEDG/exec";
 const URL_WEB_JADWAL = "https://ysfgit1.github.io/shift/";
 
-const CACHE_KEY = "jdwl27_cache_v1";
+const CACHE_KEY = "jdwl27_cache_v3";
 const CACHE_DURATION = 5 * 60 * 1000; // 5 menit
 
 const statusEl = document.getElementById("status");
@@ -15,6 +15,11 @@ const footerEl = document.getElementById("footer-summary");
 const shareBtn = document.getElementById("btn-share-jadwal");
 
 const BARISTA_UTAMA = ["Yusuf", "Diki", "Ahmad"];
+const WARNA_BARISTA = {
+  Yusuf: "#b45309", // Caramel
+  Diki: "#4a2c18",  // Espresso
+  Ahmad: "#166534", // Hijau daun
+};
 
 let semuaJadwal = [];
 let sudahSetDefaultBulan = false;
@@ -82,6 +87,7 @@ async function muatJadwal2027() {
 
         isiOpsiBulan(semuaJadwal);
         terapkanFilterDanRender();
+        renderBarChartShift(semuaJadwal);
 
         return;
       }
@@ -133,6 +139,7 @@ async function muatJadwal2027() {
 
     isiOpsiBulan(semuaJadwal);
     terapkanFilterDanRender();
+    renderBarChartShift(semuaJadwal);
 
   } catch (err) {
     console.error("Gagal mengambil JSON:", err);
@@ -298,18 +305,24 @@ function susunTeksShareHarian(item) {
   const pagi = item.pagi ?? item.Pagi ?? "-";
   const siang = item.siang ?? item.Siang ?? "-";
   const libur = item.libur ?? item.Libur ?? "-";
+  const catatan = String(item.catatan ?? item.Catatan ?? "").trim();
   const judulHari = formatTanggalDenganHari(tanggal);
 
-  return [
+  const baris = [
     `*Jadwal Barista Kopi Menara*`,
     `📅 *${judulHari}*`,
     "",
     `☀️ *Pagi:* ${pagi}`,
     `🌤️ *Siang:* ${siang}`,
     `🌿 *Libur:* ${libur}`,
-    "",
-    `🔗 Sumber web: ${URL_WEB_JADWAL}`,
-  ].join("\n");
+  ];
+
+  if (catatan) {
+    baris.push(`📝 *Catatan:* ${catatan}`);
+  }
+
+  baris.push("", `🔗 Sumber web: ${URL_WEB_JADWAL}`);
+  return baris.join("\n");
 }
 
 
@@ -339,7 +352,6 @@ async function kirimShareTeks(teksShare) {
 }
 
 
-
 function dapatkanJadwalTersaringAktif() {
   const bulanDipilih = bulanSelect ? bulanSelect.value : "all";
   const baristaDipilih = baristaSelect ? baristaSelect.value : "all";
@@ -366,7 +378,7 @@ function dapatkanJadwalTersaringAktif() {
 
 
 // ==========================================
-// FILTER JADWAL, STATUS & FOOTER
+// FILTER JADWAL, STATUS, FOOTER & DONAT
 // ==========================================
 function terapkanFilterDanRender() {
   const bulanDipilih = bulanSelect
@@ -388,6 +400,7 @@ function terapkanFilterDanRender() {
 
   renderJadwal(tersaring, baristaDipilih);
   renderFooterSummary(tersaring, bulanDipilih);
+  renderDonutChartShift(tersaring, bulanDipilih);
 
   const labelBulan =
     bulanDipilih === "all"
@@ -426,8 +439,8 @@ function renderJadwal(rows, baristaDipilih = "all") {
     const pagi = item.pagi ?? item.Pagi ?? "-";
     const siang = item.siang ?? item.Siang ?? "-";
     const libur = item.libur ?? item.Libur ?? "-";
+    const catatan = String(item.catatan ?? item.Catatan ?? "").trim();
 
-    // Pencocokan menggunakan data asli
     const hlPagi = cocokNamaBarista(pagi, baristaDipilih);
     const hlSiang = cocokNamaBarista(siang, baristaDipilih);
     const hlLibur = cocokNamaBarista(libur, baristaDipilih);
@@ -435,14 +448,13 @@ function renderJadwal(rows, baristaDipilih = "all") {
     const adaCocok = hlPagi || hlSiang || hlLibur;
     const akhirPekan = adalahAkhirPekan(tanggal);
 
-    // Amankan teks sebelum dimasukkan ke HTML
-    const tanggalAman = escapeHTML(
-      formatTanggalDenganHari(tanggal)
-    );
-
+    const tanggalAman = escapeHTML(formatTanggalDenganHari(tanggal));
     const pagiAman = escapeHTML(pagi);
     const siangAman = escapeHTML(siang);
     const liburAman = escapeHTML(libur);
+    const catatanHtml = catatan
+      ? `<div class="shift-catatan">📝 ${escapeHTML(catatan)}</div>`
+      : "";
 
     return `
       <article class="card ${akhirPekan ? "is-weekend" : ""} ${adaCocok ? "is-matched" : ""}">
@@ -464,6 +476,8 @@ function renderJadwal(rows, baristaDipilih = "all") {
           <span class="shift-nama">${liburAman}</span>
         </div>
 
+        ${catatanHtml}
+
         <button
           type="button"
           class="btn-share-card"
@@ -471,6 +485,7 @@ function renderJadwal(rows, baristaDipilih = "all") {
           data-pagi="${escapeHTML(pagi)}"
           data-siang="${escapeHTML(siang)}"
           data-libur="${escapeHTML(libur)}"
+          data-catatan="${escapeHTML(catatan)}"
         >
           Bagikan Hari Ini
         </button>
@@ -646,6 +661,229 @@ function renderFooterSummary(rows, bulanDipilih) {
 
 
 // ==========================================
+// DIAGRAM BATANG (GROUPED BAR) - PER BULAN
+// ==========================================
+function renderBarChartShift(dataJadwal) {
+  const svg = document.getElementById("shift-bar-chart");
+  const legendEl = document.getElementById("bar-chart-legend");
+  if (!svg || !Array.isArray(dataJadwal) || !dataJadwal.length) return;
+
+  const rekapBulan = {};
+  dataJadwal.forEach(row => {
+    const tgl = String(row.tanggal ?? row.Tanggal ?? "").trim();
+    const match = tgl.match(/^(\d{4})-(\d{2})-/);
+    if (!match) return;
+
+    const keyBulan = `${match[1]}-${match[2]}`;
+    if (!rekapBulan[keyBulan]) {
+      rekapBulan[keyBulan] = { Yusuf: 0, Diki: 0, Ahmad: 0 };
+    }
+
+    const pagi = String(row.pagi ?? row.Pagi ?? "").trim().toLowerCase();
+    const siang = String(row.siang ?? row.Siang ?? "").trim().toLowerCase();
+
+    BARISTA_UTAMA.forEach(nama => {
+      const target = nama.toLowerCase();
+      if (pagi.includes(target)) rekapBulan[keyBulan][nama] += 1;
+      if (siang.includes(target)) rekapBulan[keyBulan][nama] += 1;
+    });
+  });
+
+  const listBulan = Object.keys(rekapBulan).sort();
+  if (!listBulan.length) return;
+
+  const namaBulanPendek = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+  const width = 720;
+  const height = 260;
+  const pad = { top: 20, right: 16, bottom: 34, left: 36 };
+  const plotW = width - pad.left - pad.right;
+  const plotH = height - pad.top - pad.bottom;
+
+  let maxVal = 0;
+  listBulan.forEach(b => {
+    BARISTA_UTAMA.forEach(nama => {
+      if (rekapBulan[b][nama] > maxVal) maxVal = rekapBulan[b][nama];
+    });
+  });
+  maxVal = Math.max(Math.ceil((maxVal + 2) / 5) * 5, 10);
+
+  const getY = val => pad.top + plotH - (val / maxVal) * plotH;
+
+  let html = "";
+
+  // Grid horizontal & label Y
+  const steps = 4;
+  for (let i = 0; i <= steps; i++) {
+    const val = Math.round((maxVal / steps) * i);
+    const y = getY(val);
+    html += `<line x1="${pad.left}" y1="${y}" x2="${width - pad.right}" y2="${y}" stroke="#e6dfd7" stroke-dasharray="3,3" stroke-width="1"/>`;
+    html += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#6b5e55">${val}</text>`;
+  }
+
+  // Grouped bars
+  const groupSlot = plotW / listBulan.length;
+  const groupWidth = Math.min(groupSlot * 0.76, 52);
+  const barGap = 2;
+  const barWidth = (groupWidth - barGap * (BARISTA_UTAMA.length - 1)) / BARISTA_UTAMA.length;
+
+  listBulan.forEach((b, bIdx) => {
+    const groupStart = pad.left + bIdx * groupSlot + (groupSlot - groupWidth) / 2;
+    const mm = parseInt(b.split("-")[1], 10) - 1;
+    const labelBulan = namaBulanPendek[mm] || b;
+
+    BARISTA_UTAMA.forEach((nama, nIdx) => {
+      const val = rekapBulan[b][nama];
+      const barH = (val / maxVal) * plotH;
+      const x = groupStart + nIdx * (barWidth + barGap);
+      const y = pad.top + plotH - barH;
+      const warna = WARNA_BARISTA[nama] || "#4a2c18";
+
+      html += `
+        <rect
+          x="${x.toFixed(1)}"
+          y="${y.toFixed(1)}"
+          width="${barWidth.toFixed(1)}"
+          height="${Math.max(barH, 0).toFixed(1)}"
+          rx="3"
+          fill="${warna}"
+        >
+          <title>${escapeHTML(nama)} (${escapeHTML(labelBulan)}): ${val} shift</title>
+        </rect>
+      `;
+    });
+
+    html += `<text x="${(pad.left + bIdx * groupSlot + groupSlot / 2).toFixed(1)}" y="${height - 11}" text-anchor="middle" font-size="11" fill="#6b5e55">${escapeHTML(labelBulan)}</text>`;
+  });
+
+  svg.innerHTML = html;
+
+  if (legendEl) {
+    legendEl.innerHTML = BARISTA_UTAMA
+      .map(nama => {
+        const warna = WARNA_BARISTA[nama] || "#4a2c18";
+        return `<span class="legend-item"><span class="legend-dot" style="background:${warna}"></span>${escapeHTML(nama)}</span>`;
+      })
+      .join("");
+  }
+}
+
+
+// ==========================================
+// DIAGRAM DONAT - PROPORSI SHIFT PERIODE AKTIF
+// ==========================================
+function polarToCartesian(cx, cy, r, angleDeg) {
+  const rad = ((angleDeg - 90) * Math.PI) / 180;
+  return {
+    x: cx + r * Math.cos(rad),
+    y: cy + r * Math.sin(rad),
+  };
+}
+
+function buatArcDonatPath(cx, cy, rOuter, rInner, startDeg, endDeg) {
+  const startOuter = polarToCartesian(cx, cy, rOuter, endDeg);
+  const endOuter = polarToCartesian(cx, cy, rOuter, startDeg);
+  const startInner = polarToCartesian(cx, cy, rInner, startDeg);
+  const endInner = polarToCartesian(cx, cy, rInner, endDeg);
+  const largeArc = endDeg - startDeg > 180 ? 1 : 0;
+
+  return [
+    `M ${startOuter.x.toFixed(2)} ${startOuter.y.toFixed(2)}`,
+    `A ${rOuter} ${rOuter} 0 ${largeArc} 0 ${endOuter.x.toFixed(2)} ${endOuter.y.toFixed(2)}`,
+    `L ${startInner.x.toFixed(2)} ${startInner.y.toFixed(2)}`,
+    `A ${rInner} ${rInner} 0 ${largeArc} 1 ${endInner.x.toFixed(2)} ${endInner.y.toFixed(2)}`,
+    "Z",
+  ].join(" ");
+}
+
+function renderDonutChartShift(rows, bulanDipilih) {
+  const svg = document.getElementById("shift-donut-chart");
+  const legendEl = document.getElementById("donut-chart-legend");
+  const statsEl = document.getElementById("donut-stats");
+  const labelEl = document.getElementById("donut-periode-label");
+  if (!svg) return;
+
+  const rekap = hitungRekapBarista(rows);
+  const totals = BARISTA_UTAMA.map(nama => {
+    const found = rekap.find(r => r.nama === nama);
+    const totalShift = found ? found.pagi + found.siang : 0;
+    return { nama, total: totalShift, warna: WARNA_BARISTA[nama] || "#4a2c18" };
+  });
+
+  const grandTotal = totals.reduce((acc, item) => acc + item.total, 0);
+
+  if (labelEl) {
+    labelEl.textContent =
+      bulanDipilih === "all"
+        ? "Total semua bulan (Pagi + Siang)"
+        : `Periode ${formatLabelBulan(bulanDipilih)}`;
+  }
+
+  if (!grandTotal) {
+    svg.innerHTML = `<circle cx="110" cy="110" r="68" fill="none" stroke="#e6dfd7" stroke-width="26"/>`;
+    if (statsEl) statsEl.innerHTML = `<p class="status">Belum ada data shift.</p>`;
+    return;
+  }
+
+  const cx = 110;
+  const cy = 110;
+  const rOuter = 90;
+  const rInner = 56;
+  let sudutMulai = 0;
+  let pathsHtml = "";
+
+  totals.forEach(item => {
+    const porsi = (item.total / grandTotal) * 360;
+    const sudutAkhir = sudutMulai + porsi;
+    const gap = porsi > 6 ? 1.5 : 0;
+
+    if (item.total > 0) {
+      if (porsi >= 359.9) {
+        pathsHtml += `<circle cx="${cx}" cy="${cy}" r="${(rOuter + rInner) / 2}" fill="none" stroke="${item.warna}" stroke-width="${rOuter - rInner}"><title>${escapeHTML(item.nama)}: ${item.total} shift</title></circle>`;
+      } else {
+        const d = buatArcDonatPath(cx, cy, rOuter, rInner, sudutMulai + gap / 2, sudutAkhir - gap / 2);
+        pathsHtml += `<path d="${d}" fill="${item.warna}"><title>${escapeHTML(item.nama)}: ${item.total} shift</title></path>`;
+      }
+    }
+
+    sudutMulai = sudutAkhir;
+  });
+
+  pathsHtml += `
+    <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="22" font-weight="800" fill="#2c180c">${grandTotal}</text>
+    <text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="11" font-weight="700" fill="#6b5e55">Total Shift</text>
+  `;
+
+  svg.innerHTML = pathsHtml;
+
+  if (legendEl) {
+    legendEl.innerHTML = totals
+      .map(
+        item =>
+          `<span class="legend-item"><span class="legend-dot" style="background:${item.warna}"></span>${escapeHTML(item.nama)}</span>`
+      )
+      .join("");
+  }
+
+  if (statsEl) {
+    statsEl.innerHTML = totals
+      .map(item => {
+        const persen = ((item.total / grandTotal) * 100).toFixed(1);
+        return `
+          <div class="donut-stat-row">
+            <span class="donut-stat-name">
+              <span class="legend-dot" style="background:${item.warna}"></span>
+              ${escapeHTML(item.nama)}
+            </span>
+            <span class="donut-stat-val">${item.total} (${persen}%)</span>
+          </div>
+        `;
+      })
+      .join("");
+  }
+}
+
+
+// ==========================================
 // HELPER STATUS
 // ==========================================
 function setStatus(pesan, isError = false) {
@@ -684,6 +922,7 @@ if (listEl) {
       pagi: tombolCard.dataset.pagi || "-",
       siang: tombolCard.dataset.siang || "-",
       libur: tombolCard.dataset.libur || "-",
+      catatan: tombolCard.dataset.catatan || "",
     };
 
     await kirimShareTeks(susunTeksShareHarian(itemHarian));

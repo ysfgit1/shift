@@ -31,7 +31,7 @@
   />
 
   <link rel="icon" href="favicon.ico" type="image/x-icon">
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
   <main class="container">
@@ -70,8 +70,49 @@
 
     <section id="jadwal-list" class="grid" aria-live="polite"></section>
     <footer id="footer-summary" class="footer-card" aria-label="Ringkasan dan Kalender Bulanan"></footer>
+
+    <section class="charts-grid" id="chart-section" aria-label="Visualisasi Shift Barista">
+      <article class="chart-card">
+        <div class="chart-header">
+          <div>
+            <h3>Total Shift per Bulan</h3>
+            <p class="chart-sub">Perbandingan Pagi + Siang per barista (lintas bulan)</p>
+          </div>
+          <div class="chart-legend" id="bar-chart-legend"></div>
+        </div>
+        <div class="chart-wrap">
+          <svg
+            id="shift-bar-chart"
+            viewBox="0 0 720 260"
+            preserveAspectRatio="xMidYMid meet"
+            role="img"
+            aria-label="Diagram batang total shift barista per bulan"
+          ></svg>
+        </div>
+      </article>
+
+      <article class="chart-card">
+        <div class="chart-header">
+          <div>
+            <h3>Proporsi Shift</h3>
+            <p class="chart-sub" id="donut-periode-label">Periode aktif</p>
+          </div>
+          <div class="chart-legend" id="donut-chart-legend"></div>
+        </div>
+        <div class="donut-layout">
+          <svg
+            id="shift-donut-chart"
+            viewBox="0 0 220 220"
+            preserveAspectRatio="xMidYMid meet"
+            role="img"
+            aria-label="Diagram donat proporsi shift barista"
+          ></svg>
+          <div class="donut-stats" id="donut-stats"></div>
+        </div>
+      </article>
+    </section>
   </main>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

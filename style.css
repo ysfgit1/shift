@@ -759,6 +759,17 @@ body {
   text-align: right;
 }
 
+/* Catatan insidentil (sakit / cuti / tukar shift) */
+.shift-catatan {
+  font-size: 0.8rem;
+  color: #78350f;
+  background: #fffbeb;
+  border: 1px dashed #f59e0b;
+  border-radius: 9px;
+  padding: 6px 10px;
+  line-height: 1.35;
+}
+
 /* Tombol Bagikan Hari Ini di dalam Card */
 .btn-share-card {
   margin-top: 4px;
@@ -1039,4 +1050,149 @@ body {
 
 .target-list strong {
   color: var(--espresso);
+}
+
+/* ==========================================
+   CHARTS GRID - BAR & DONAT
+   ========================================== */
+.charts-grid {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 18px;
+}
+
+@media (max-width: 860px) {
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+.chart-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed #dfd3c3;
+}
+
+.chart-header h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--espresso);
+}
+
+.chart-sub {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--espresso-dark);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.chart-wrap {
+  width: 100%;
+  overflow: hidden;
+}
+
+#shift-bar-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.donut-layout {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+#shift-donut-chart {
+  width: 170px;
+  max-width: 100%;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.donut-stats {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.donut-stat-row {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.83rem;
+}
+
+.donut-stat-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  color: var(--espresso-dark);
+}
+
+.donut-stat-val {
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .chart-card {
+    padding: 15px 14px;
+    border-radius: 15px;
+  }
+
+  .donut-layout {
+    flex-direction: column;
+  }
+
+  #shift-donut-chart {
+    width: 155px;
+  }
 }
