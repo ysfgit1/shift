@@ -993,16 +993,20 @@ body {
   text-transform: uppercase;
   color: var(--muted);
   padding: 4px 0;
+  min-width: 0;
 }
 
 .cal-empty {
   min-height: 46px;
+  min-width: 0;
   border-radius: 9px;
   background: transparent;
 }
 
 .cal-day {
   min-height: 46px;
+  min-width: 0;
+  overflow: hidden;
   border-radius: 9px;
   border: 1px solid var(--border);
   background: var(--surface);
@@ -1016,6 +1020,7 @@ body {
 .cal-day .cal-num {
   font-weight: 800;
   color: var(--text);
+  line-height: 1.1;
 }
 
 .cal-day .cal-tag {
@@ -1023,6 +1028,9 @@ body {
   font-weight: 800;
   line-height: 1.15;
   color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .cal-day.is-target {
@@ -1050,6 +1058,21 @@ body {
 
 .target-list strong {
   color: var(--espresso);
+}
+
+@media (max-width: 420px) {
+  .cal-grid {
+    gap: 4px;
+  }
+
+  .cal-day {
+    padding: 5px 3px;
+  }
+
+  .cal-day .cal-tag {
+    font-size: 0.58rem;
+    letter-spacing: -0.02em;
+  }
 }
 
 /* ==========================================
