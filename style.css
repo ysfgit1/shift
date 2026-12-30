@@ -11,16 +11,17 @@
   --espresso: #4a2c18;
   --espresso-dark: #2c180c;
   --caramel: #b45309;
-  --weekend-bg: #fff7ed;
-  --weekend-border: #fdba74;
+  --weekend-bg: #fff3e2;
+  --weekend-border: #f59e0b;
   --highlight-bg: #fef3c7;
   --highlight-border: #d97706;
   --pagi-bg: #fef9c3;
   --pagi-text: #854d0e;
   --siang-bg: #e0f2fe;
   --siang-text: #075985;
-  --libur-bg: #dcfce7;
-  --libur-text: #166534;
+  --libur-bg: #bbf7d0;
+  --libur-border: #16a34a;
+  --libur-text: #14532d;
   --shadow: 0 6px 20px rgba(44, 24, 12, 0.06);
   --shadow-hover: 0 12px 26px rgba(44, 24, 12, 0.11);
 }
@@ -302,7 +303,7 @@ body {
 
 .controls {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   align-items: end;
   gap: 18px;
 
@@ -471,6 +472,59 @@ body {
   transform: translateY(0) scale(0.985);
 }
 
+/* Tombol Print / PDF */
+.btn-print {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  width: 100%;
+  min-height: 58px;
+  padding: 13px 20px;
+
+  border: 1.5px solid #C99B58;
+  border-radius: 15px;
+
+  background: linear-gradient(135deg, #FFFDF9 0%, #F5E7D2 100%);
+  color: #382014;
+
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.015em;
+  line-height: 1.2;
+  cursor: pointer;
+
+  box-shadow:
+    0 4px 12px rgba(95, 59, 28, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.22s ease,
+    border-color 0.22s ease,
+    background 0.22s ease;
+}
+
+.btn-print:hover {
+  transform: translateY(-2px);
+  border-color: #9E6829;
+  background: linear-gradient(135deg, #FFF7E8 0%, #EED6B2 100%);
+  box-shadow: 0 8px 18px rgba(95, 59, 28, 0.14);
+}
+
+.btn-print:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 4px rgba(180, 122, 46, 0.2),
+    0 6px 16px rgba(95, 59, 28, 0.12);
+}
+
+.btn-print:active {
+  transform: translateY(0) scale(0.985);
+}
+
 @media (max-width: 600px) {
   .controls {
     grid-template-columns: 1fr;
@@ -489,7 +543,8 @@ body {
     font-size: 0.75rem;
   }
 
-  .btn-share {
+  .btn-share,
+  .btn-print {
     min-height: 54px;
     font-size: 0.94rem;
     border-radius: 13px;
@@ -698,10 +753,16 @@ body {
   box-shadow: var(--shadow-hover);
 }
 
-/* Penanda akhir pekan (Sabtu & Minggu) */
+/* Penanda akhir pekan (Sabtu & Minggu) lebih kontras */
 .card.is-weekend {
   background: var(--weekend-bg);
-  border-color: var(--weekend-border);
+  border: 1.5px solid var(--weekend-border);
+  box-shadow: 0 6px 18px rgba(180, 83, 9, 0.12);
+}
+
+.card.is-weekend .tgl {
+  color: #7c2d12;
+  border-bottom-color: #f59e0b;
 }
 
 .card .tgl {
@@ -752,6 +813,7 @@ body {
 .badge-libur {
   background-color: var(--libur-bg);
   color: var(--libur-text);
+  border: 1px solid var(--libur-border);
 }
 
 .shift-nama {
@@ -959,6 +1021,7 @@ body {
 .rekap-pill.libur {
   background: var(--libur-bg);
   color: var(--libur-text);
+  border: 1px solid var(--libur-border);
 }
 
 /* Blok 2: Kalender View Bulanan */
@@ -1217,5 +1280,113 @@ body {
 
   #shift-donut-chart {
     width: 155px;
+  }
+}
+
+/* ==========================================
+   PRINT / SAVE AS PDF
+   ========================================== */
+.print-only {
+  display: none;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    animation: none !important;
+  }
+
+  .no-print,
+  .btn-share-card,
+  #jadwal-list,
+  .charts-grid,
+  .col-email,
+  .col-sync,
+  .col-flag {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: var(--text) !important;
+    font-size: 11px;
+  }
+
+  .container {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  .header {
+    box-shadow: none !important;
+    margin-bottom: 10px !important;
+    padding: 14px 18px !important;
+    border-radius: 12px !important;
+  }
+
+  .header h1,
+  .header h2 {
+    font-size: 1.15rem !important;
+    margin-bottom: 4px !important;
+  }
+
+  .header h3 {
+    font-size: 0.9rem !important;
+    margin: 0 !important;
+  }
+
+  .header .status::after {
+    display: none !important;
+  }
+
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    margin-bottom: 14px;
+  }
+
+  .print-table th,
+  .print-table td {
+    border: 1px solid #cbd5e1;
+    padding: 5px 7px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .print-table th {
+    background: #f3eadc !important;
+    color: #2c180c !important;
+    font-weight: 800;
+  }
+
+  .print-table tr.is-weekend td {
+    background: #fff7ed !important;
+  }
+
+  .print-table tr,
+  .footer-card,
+  .footer-block,
+  .rekap-item {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .footer-card {
+    margin-top: 8px !important;
+    padding: 12px !important;
+    box-shadow: none !important;
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
   }
 }

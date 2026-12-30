@@ -31,7 +31,7 @@
   />
 
   <link rel="icon" href="favicon.ico" type="image/x-icon">
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
   <main class="container">
@@ -39,10 +39,10 @@
       <h1>KOPI MENARA</h1>
       <h2>Ngopi Berkah Di Bawah Menara</h2>
       <h3>Jadwal Operasional Barista 2027</h3>
-      <p id="status" class="status">Menyiapkan data...</p>
+      <p id="status" class="status no-print">Menyiapkan data...</p>
     </header>
 
-    <section class="controls" aria-label="Filter dan highlight jadwal">
+    <section class="controls no-print" aria-label="Filter dan highlight jadwal">
       <div class="control-item">
         <label for="filter-bulan">Pilih Bulan</label>
         <select id="filter-bulan">
@@ -66,6 +66,33 @@
           Bagikan Jadwal
         </button>
       </div>
+
+      <div class="control-item">
+        <label for="btn-print-jadwal">Cetak / PDF</label>
+        <button id="btn-print-jadwal" type="button" class="btn-print" onclick="window.print()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9V2h12v7" />
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+            <rect x="6" y="14" width="12" height="8" />
+          </svg>
+          <span>Print / PDF</span>
+        </button>
+      </div>
+    </section>
+    <section id="print-sheet" class="print-only" aria-label="Tabel Cetak Jadwal">
+      <table class="print-table">
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Hari</th>
+            <th>Pagi</th>
+            <th>Siang</th>
+            <th>Libur</th>
+            <th>Catatan</th>
+          </tr>
+        </thead>
+        <tbody id="print-table-body"></tbody>
+      </table>
     </section>
 
     <section id="jadwal-list" class="grid" aria-live="polite"></section>
@@ -113,6 +140,6 @@
     </section>
   </main>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

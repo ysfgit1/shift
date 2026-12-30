@@ -9,6 +9,7 @@ const CACHE_DURATION = 5 * 60 * 1000; // 5 menit
 
 const statusEl = document.getElementById("status");
 const listEl = document.getElementById("jadwal-list");
+const printBodyEl = document.getElementById("print-table-body");
 const bulanSelect = document.getElementById("filter-bulan");
 const baristaSelect = document.getElementById("filter-barista");
 const footerEl = document.getElementById("footer-summary");
@@ -166,12 +167,11 @@ function formatLabelBulan(kodeYYYYMM) {
 }
 
 
-function formatTanggalDenganHari(tanggalStr) {
+function pisahkanHariDanTanggal(tanggalStr) {
   const str = String(tanggalStr || "").trim();
-
   const match = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
 
-  if (!match) return str || "-";
+  if (!match) return { hari: "-", tanggal: str || "-" };
 
   const dateObj = new Date(
     Date.UTC(
@@ -182,14 +182,22 @@ function formatTanggalDenganHari(tanggalStr) {
     )
   );
 
-  if (Number.isNaN(dateObj.getTime())) return str;
+  if (Number.isNaN(dateObj.getTime())) return { hari: "-", tanggal: str };
 
   const namaHari = new Intl.DateTimeFormat("id-ID", {
     weekday: "long",
     timeZone: "Asia/Jakarta",
   }).format(dateObj);
 
-  return `${namaHari}, ${str}`;
+  return { hari: namaHari, tanggal: str };
+}
+
+
+function formatTanggalDenganHari(tanggalStr) {
+  const { hari, tanggal } = pisahkanHariDanTanggal(tanggalStr);
+  if (hari === "-") return tanggal;
+
+  return `${hari}, ${tanggal}`;
 }
 
 
@@ -378,7 +386,7 @@ function dapatkanJadwalTersaringAktif() {
 
 
 // ==========================================
-// FILTER JADWAL, STATUS, FOOTER & DONAT
+// FILTER JADWAL, STATUS, PRINT, FOOTER & DONAT
 // ==========================================
 function terapkanFilterDanRender() {
   const bulanDipilih = bulanSelect
@@ -399,6 +407,7 @@ function terapkanFilterDanRender() {
   });
 
   renderJadwal(tersaring, baristaDipilih);
+  renderTabelCetak(tersaring);
   renderFooterSummary(tersaring, bulanDipilih);
   renderDonutChartShift(tersaring, bulanDipilih);
 
@@ -415,6 +424,50 @@ function terapkanFilterDanRender() {
   setStatus(
     `Menampilkan ${tersaring.length} hari (${labelBulan})${infoBarista}.`
   );
+}
+
+
+// ==========================================
+// RENDER TABEL CETAK ALA SPREADSHEET
+// ==========================================
+function renderTabelCetak(rows) {
+  if (!printBodyEl) return;
+
+  if (!rows.length) {
+    printBodyEl.innerHTML = `
+      <tr>
+        <td colspan="6">Tidak ada jadwal untuk periode yang dipilih.</td>
+      </tr>
+    `;
+    return;
+  }
+
+  printBodyEl.innerHTML = rows.map(item => {
+    const tanggalRaw = item.tanggal ?? item.Tanggal ?? "-";
+    const { hari, tanggal } = pisahkanHariDanTanggal(tanggalRaw);
+    const hariTampil = String(item.hari ?? item.Hari ?? "").trim() || hari;
+
+    const pagi = item.pagi ?? item.Pagi ?? "-";
+    const siang = item.siang ?? item.Siang ?? "-";
+    const libur = item.libur ?? item.Libur ?? "-";
+    const catatan = String(item.catatan ?? item.Catatan ?? "").trim();
+
+    const akhirPekan =
+      hariTampil.toLowerCase() === "sabtu" ||
+      hariTampil.toLowerCase() === "minggu" ||
+      adalahAkhirPekan(tanggalRaw);
+
+    return `
+      <tr class="${akhirPekan ? "is-weekend" : ""}">
+        <td>${escapeHTML(tanggal)}</td>
+        <td>${escapeHTML(hariTampil)}</td>
+        <td>${escapeHTML(pagi)}</td>
+        <td>${escapeHTML(siang)}</td>
+        <td>${escapeHTML(libur)}</td>
+        <td>${escapeHTML(catatan || "-")}</td>
+      </tr>
+    `;
+  }).join("");
 }
 
 
@@ -649,7 +702,7 @@ function renderFooterSummary(rows, bulanDipilih) {
       </div>
     </div>
 
-    <div class="footer-block">
+    <div class="footer-block no-print">
       <div class="footer-block-header">
         <h2 class="footer-block-title">Kalender Bulanan</h2>
         <span class="footer-block-meta">${escapeHTML(labelPeriode)}</span>
