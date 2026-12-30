@@ -659,9 +659,8 @@ function renderFooterSummary(rows, bulanDipilih) {
   `;
 }
 
-
 // ==========================================
-// DIAGRAM BATANG (GROUPED BAR) - PER BULAN
+// DIAGRAM BATANG (DUAL-TONE STACKED) - PER BULAN
 // ==========================================
 function renderBarChartShift(dataJadwal) {
   const svg = document.getElementById("shift-bar-chart");
@@ -676,7 +675,10 @@ function renderBarChartShift(dataJadwal) {
 
     const keyBulan = `${match[1]}-${match[2]}`;
     if (!rekapBulan[keyBulan]) {
-      rekapBulan[keyBulan] = { Yusuf: 0, Diki: 0, Ahmad: 0 };
+      rekapBulan[keyBulan] = {};
+      BARISTA_UTAMA.forEach(nama => {
+        rekapBulan[keyBulan][nama] = { pagi: 0, siang: 0 };
+      });
     }
 
     const pagi = String(row.pagi ?? row.Pagi ?? "").trim().toLowerCase();
@@ -684,8 +686,8 @@ function renderBarChartShift(dataJadwal) {
 
     BARISTA_UTAMA.forEach(nama => {
       const target = nama.toLowerCase();
-      if (pagi.includes(target)) rekapBulan[keyBulan][nama] += 1;
-      if (siang.includes(target)) rekapBulan[keyBulan][nama] += 1;
+      if (pagi.includes(target)) rekapBulan[keyBulan][nama].pagi += 1;
+      if (siang.includes(target)) rekapBulan[keyBulan][nama].siang += 1;
     });
   });
 
@@ -702,14 +704,27 @@ function renderBarChartShift(dataJadwal) {
   let maxVal = 0;
   listBulan.forEach(b => {
     BARISTA_UTAMA.forEach(nama => {
-      if (rekapBulan[b][nama] > maxVal) maxVal = rekapBulan[b][nama];
+      const { pagi, siang } = rekapBulan[b][nama];
+      const total = pagi + siang;
+      if (total > maxVal) maxVal = total;
     });
   });
   maxVal = Math.max(Math.ceil((maxVal + 2) / 5) * 5, 10);
 
   const getY = val => pad.top + plotH - (val / maxVal) * plotH;
 
-  let html = "";
+  // Definisi pattern dual-tone untuk shift Siang (arsir diagonal halus)
+  const defs = BARISTA_UTAMA.map((nama, idx) => {
+    const warna = WARNA_BARISTA[nama] || "#4a2c18";
+    return `
+      <pattern id="siang-pattern-${idx}" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+        <rect width="6" height="6" fill="${warna}" fill-opacity="0.45"/>
+        <line x1="0" y1="0" x2="0" y2="6" stroke="#ffffff" stroke-opacity="0.65" stroke-width="2"/>
+      </pattern>
+    `;
+  }).join("");
+
+  let html = `<defs>${defs}</defs>`;
 
   // Grid horizontal & label Y
   const steps = 4;
@@ -720,7 +735,7 @@ function renderBarChartShift(dataJadwal) {
     html += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#6b5e55">${val}</text>`;
   }
 
-  // Grouped bars
+  // Dual-tone stacked bars per barista
   const groupSlot = plotW / listBulan.length;
   const groupWidth = Math.min(groupSlot * 0.76, 52);
   const barGap = 2;
@@ -732,24 +747,47 @@ function renderBarChartShift(dataJadwal) {
     const labelBulan = namaBulanPendek[mm] || b;
 
     BARISTA_UTAMA.forEach((nama, nIdx) => {
-      const val = rekapBulan[b][nama];
-      const barH = (val / maxVal) * plotH;
+      const { pagi, siang } = rekapBulan[b][nama];
+      const total = pagi + siang;
       const x = groupStart + nIdx * (barWidth + barGap);
-      const y = pad.top + plotH - barH;
       const warna = WARNA_BARISTA[nama] || "#4a2c18";
 
-      html += `
-        <rect
-          x="${x.toFixed(1)}"
-          y="${y.toFixed(1)}"
-          width="${barWidth.toFixed(1)}"
-          height="${Math.max(barH, 0).toFixed(1)}"
-          rx="3"
-          fill="${warna}"
-        >
-          <title>${escapeHTML(nama)} (${escapeHTML(labelBulan)}): ${val} shift</title>
-        </rect>
-      `;
+      const pagiH = (pagi / maxVal) * plotH;
+      const siangH = (siang / maxVal) * plotH;
+      const yPagi = pad.top + plotH - pagiH;
+      const ySiang = yPagi - siangH;
+
+      if (pagi > 0) {
+        html += `
+          <rect
+            x="${x.toFixed(1)}"
+            y="${yPagi.toFixed(1)}"
+            width="${barWidth.toFixed(1)}"
+            height="${Math.max(pagiH, 0).toFixed(1)}"
+            rx="${siang > 0 ? 0 : 3}"
+            fill="${warna}"
+          >
+            <title>${escapeHTML(nama)} (${escapeHTML(labelBulan)}) - Pagi: ${pagi} | Siang: ${siang} | Total: ${total}</title>
+          </rect>
+        `;
+      }
+
+      if (siang > 0) {
+        html += `
+          <rect
+            x="${x.toFixed(1)}"
+            y="${ySiang.toFixed(1)}"
+            width="${barWidth.toFixed(1)}"
+            height="${Math.max(siangH, 0).toFixed(1)}"
+            rx="${pagi > 0 ? 0 : 3}"
+            fill="url(#siang-pattern-${nIdx})"
+            stroke="${warna}"
+            stroke-width="0.8"
+          >
+            <title>${escapeHTML(nama)} (${escapeHTML(labelBulan)}) - Pagi: ${pagi} | Siang: ${siang} | Total: ${total}</title>
+          </rect>
+        `;
+      }
     });
 
     html += `<text x="${(pad.left + bIdx * groupSlot + groupSlot / 2).toFixed(1)}" y="${height - 11}" text-anchor="middle" font-size="11" fill="#6b5e55">${escapeHTML(labelBulan)}</text>`;
@@ -758,12 +796,19 @@ function renderBarChartShift(dataJadwal) {
   svg.innerHTML = html;
 
   if (legendEl) {
-    legendEl.innerHTML = BARISTA_UTAMA
+    const baristaLegend = BARISTA_UTAMA
       .map(nama => {
         const warna = WARNA_BARISTA[nama] || "#4a2c18";
         return `<span class="legend-item"><span class="legend-dot" style="background:${warna}"></span>${escapeHTML(nama)}</span>`;
       })
       .join("");
+
+    const toneLegend = `
+      <span class="legend-item"><span class="legend-dot" style="background:#5c4033"></span>Pagi (solid)</span>
+      <span class="legend-item"><span class="legend-dot" style="background:repeating-linear-gradient(45deg,rgba(92,64,51,0.45),rgba(92,64,51,0.45) 2px,#fff 2px,#fff 4px);border:1px solid #5c4033"></span>Siang (arsir)</span>
+    `;
+
+    legendEl.innerHTML = baristaLegend + toneLegend;
   }
 }
 
