@@ -92,7 +92,6 @@ async function muatJadwal2027() {
 
         isiOpsiBulan(semuaJadwal);
         terapkanFilterDanRender();
-        renderBarChartShift(semuaJadwal);
 
         return;
       }
@@ -144,7 +143,6 @@ async function muatJadwal2027() {
 
     isiOpsiBulan(semuaJadwal);
     terapkanFilterDanRender();
-    renderBarChartShift(semuaJadwal);
 
   } catch (err) {
     console.error("Gagal mengambil JSON:", err);
@@ -413,7 +411,7 @@ function terapkanFilterDanRender() {
   renderJadwal(tersaring, baristaDipilih);
   renderTabelCetak(tersaring);
   renderFooterSummary(tersaring, bulanDipilih);
-  renderDonutChartShift(tersaring, bulanDipilih);
+  renderKartuSaya();
 
   const labelBulan =
     bulanDipilih === "all"
@@ -589,20 +587,37 @@ function hitungRekapBarista(rows) {
 
 function renderKalenderBulanan(rows, bulanDipilih) {
   if (bulanDipilih === "all") {
-    const tanggalTargetSemua = rows
-      .filter(adalahTanggalTargetKombo)
-      .map(item => String(item.tanggal ?? item.Tanggal ?? "").trim())
-      .filter(Boolean);
+    const perBulan = new Map();
+    rows.forEach((item) => {
+      const tgl = String(item.tanggal ?? item.Tanggal ?? "").slice(0, 10);
+      if (!tgl) return;
+      const kode = tgl.slice(0, 7);
+      if (!perBulan.has(kode)) perBulan.set(kode, { utama: [], jumat: [] });
+
+      const nama = (k, K) => String(item[k] ?? item[K] ?? "").trim();
+      if (adalahTanggalTargetKombo(item)) perBulan.get(kode).utama.push(tgl.slice(8));
+      if (
+        new Date(tgl + "T00:00:00Z").getUTCDay() === 5 &&
+        nama("pagi", "Pagi") === "Diki" &&
+        nama("siang", "Siang") === "Yusuf" &&
+        nama("libur", "Libur") === "Ahmad"
+      ) perBulan.get(kode).jumat.push(tgl.slice(8));
+    });
+
+    const daftar = (arr) => (arr.length ? escapeHTML(arr.join(" • ")) : "tidak ada");
+    const blok = [...perBulan.keys()].sort().map((kode) => `
+      <div class="rekap-pola">
+        <h4>${escapeHTML(formatLabelBulan(kode))}</h4>
+        <p><span class="cal-legend-dot"></span><span><strong>Pola utama</strong> pada tanggal: ${daftar(perBulan.get(kode).utama)}</span></p>
+        <p><span class="cal-legend-dot tukar"></span><span><strong>Tukar Jumat</strong> pada tanggal: ${daftar(perBulan.get(kode).jumat)}</span></p>
+      </div>`).join("");
 
     return `
       <div class="target-list">
-        Pilih salah satu bulan pada dropdown <strong>Pilih Bulan</strong> untuk melihat grid kalender bulanan.
-        ${
-          tanggalTargetSemua.length
-            ? `<br/><strong>Tanggal target (Yusuf Pagi • Ahmad Siang • Diki Libur):</strong> ${escapeHTML(tanggalTargetSemua.join(", "))}`
-            : `<br/>Belum ada tanggal dengan kombinasi target tersebut pada data yang dimuat.`
-        }
+        <strong>Pola utama</strong>: Pagi Yusuf, Siang Ahmad, Libur Diki<br>
+        <strong>Tukar Jumat</strong>: Pagi Diki, Siang Yusuf, Libur Ahmad
       </div>
+      <div class="rekap-grid">${blok}</div>
     `;
   }
 
@@ -734,278 +749,7 @@ function renderFooterSummary(rows, bulanDipilih) {
   `;
 }
 
-// ==========================================
-// DIAGRAM BATANG (DUAL-TONE STACKED) - PER BULAN
-// ==========================================
-function renderBarChartShift(dataJadwal) {
-  const svg = document.getElementById("shift-bar-chart");
-  const legendEl = document.getElementById("bar-chart-legend");
-  if (!svg || !Array.isArray(dataJadwal) || !dataJadwal.length) return;
 
-  const rekapBulan = {};
-  dataJadwal.forEach(row => {
-    const tgl = String(row.tanggal ?? row.Tanggal ?? "").trim();
-    const match = tgl.match(/^(\d{4})-(\d{2})-/);
-    if (!match) return;
-
-    const keyBulan = `${match[1]}-${match[2]}`;
-    if (!rekapBulan[keyBulan]) {
-      rekapBulan[keyBulan] = {};
-      BARISTA_UTAMA.forEach(nama => {
-        rekapBulan[keyBulan][nama] = { pagi: 0, siang: 0 };
-      });
-    }
-
-    const pagi = String(row.pagi ?? row.Pagi ?? "").trim().toLowerCase();
-    const siang = String(row.siang ?? row.Siang ?? "").trim().toLowerCase();
-
-    BARISTA_UTAMA.forEach(nama => {
-      const target = nama.toLowerCase();
-      if (pagi.includes(target)) rekapBulan[keyBulan][nama].pagi += 1;
-      if (siang.includes(target)) rekapBulan[keyBulan][nama].siang += 1;
-    });
-  });
-
-  const listBulan = Object.keys(rekapBulan).sort();
-  if (!listBulan.length) return;
-
-  const namaBulanPendek = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-  const width = 720;
-  const height = 260;
-  const pad = { top: 20, right: 16, bottom: 34, left: 36 };
-  const plotW = width - pad.left - pad.right;
-  const plotH = height - pad.top - pad.bottom;
-
-  let maxVal = 0;
-  listBulan.forEach(b => {
-    BARISTA_UTAMA.forEach(nama => {
-      const { pagi, siang } = rekapBulan[b][nama];
-      const total = pagi + siang;
-      if (total > maxVal) maxVal = total;
-    });
-  });
-  maxVal = Math.max(Math.ceil((maxVal + 2) / 5) * 5, 10);
-
-  const getY = val => pad.top + plotH - (val / maxVal) * plotH;
-
-  // Definisi pattern dual-tone untuk shift Siang (arsir diagonal halus)
-  const defs = BARISTA_UTAMA.map((nama, idx) => {
-    const warna = WARNA_BARISTA[nama] || "#4a2c18";
-    return `
-      <pattern id="siang-pattern-${idx}" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
-        <rect width="6" height="6" fill="${warna}" fill-opacity="0.45"/>
-        <line x1="0" y1="0" x2="0" y2="6" stroke="#ffffff" stroke-opacity="0.65" stroke-width="2"/>
-      </pattern>
-    `;
-  }).join("");
-
-  let html = `<defs>${defs}</defs>`;
-
-  // Grid horizontal & label Y
-  const steps = 4;
-  for (let i = 0; i <= steps; i++) {
-    const val = Math.round((maxVal / steps) * i);
-    const y = getY(val);
-    html += `<line x1="${pad.left}" y1="${y}" x2="${width - pad.right}" y2="${y}" stroke="#e6dfd7" stroke-dasharray="3,3" stroke-width="1"/>`;
-    html += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#6b5e55">${val}</text>`;
-  }
-
-  // Dual-tone stacked bars per barista
-  const groupSlot = plotW / listBulan.length;
-  const groupWidth = Math.min(groupSlot * 0.76, 52);
-  const barGap = 2;
-  const barWidth = (groupWidth - barGap * (BARISTA_UTAMA.length - 1)) / BARISTA_UTAMA.length;
-
-  listBulan.forEach((b, bIdx) => {
-    const groupStart = pad.left + bIdx * groupSlot + (groupSlot - groupWidth) / 2;
-    const mm = parseInt(b.split("-")[1], 10) - 1;
-    const labelBulan = namaBulanPendek[mm] || b;
-
-    BARISTA_UTAMA.forEach((nama, nIdx) => {
-      const { pagi, siang } = rekapBulan[b][nama];
-      const total = pagi + siang;
-      const x = groupStart + nIdx * (barWidth + barGap);
-      const warna = WARNA_BARISTA[nama] || "#4a2c18";
-
-      const pagiH = (pagi / maxVal) * plotH;
-      const siangH = (siang / maxVal) * plotH;
-      const yPagi = pad.top + plotH - pagiH;
-      const ySiang = yPagi - siangH;
-
-      if (pagi > 0) {
-        html += `
-          <rect
-            x="${x.toFixed(1)}"
-            y="${yPagi.toFixed(1)}"
-            width="${barWidth.toFixed(1)}"
-            height="${Math.max(pagiH, 0).toFixed(1)}"
-            rx="${siang > 0 ? 0 : 3}"
-            fill="${warna}"
-          >
-            <title>${escapeHTML(nama)} (${escapeHTML(labelBulan)}) - Pagi: ${pagi} | Siang: ${siang} | Total: ${total}</title>
-          </rect>
-        `;
-      }
-
-      if (siang > 0) {
-        html += `
-          <rect
-            x="${x.toFixed(1)}"
-            y="${ySiang.toFixed(1)}"
-            width="${barWidth.toFixed(1)}"
-            height="${Math.max(siangH, 0).toFixed(1)}"
-            rx="${pagi > 0 ? 0 : 3}"
-            fill="url(#siang-pattern-${nIdx})"
-            stroke="${warna}"
-            stroke-width="0.8"
-          >
-            <title>${escapeHTML(nama)} (${escapeHTML(labelBulan)}) - Pagi: ${pagi} | Siang: ${siang} | Total: ${total}</title>
-          </rect>
-        `;
-      }
-    });
-
-    html += `<text x="${(pad.left + bIdx * groupSlot + groupSlot / 2).toFixed(1)}" y="${height - 11}" text-anchor="middle" font-size="11" fill="#6b5e55">${escapeHTML(labelBulan)}</text>`;
-  });
-
-  svg.innerHTML = html;
-
-  if (legendEl) {
-    const baristaLegend = BARISTA_UTAMA
-      .map(nama => {
-        const warna = WARNA_BARISTA[nama] || "#4a2c18";
-        return `<span class="legend-item"><span class="legend-dot" style="background:${warna}"></span>${escapeHTML(nama)}</span>`;
-      })
-      .join("");
-
-    const toneLegend = `
-      <span class="legend-item"><span class="legend-dot" style="background:#5c4033"></span>Pagi (solid)</span>
-      <span class="legend-item"><span class="legend-dot" style="background:repeating-linear-gradient(45deg,rgba(92,64,51,0.45),rgba(92,64,51,0.45) 2px,#fff 2px,#fff 4px);border:1px solid #5c4033"></span>Siang (arsir)</span>
-    `;
-
-    legendEl.innerHTML = baristaLegend + toneLegend;
-  }
-}
-
-
-// ==========================================
-// DIAGRAM DONAT - PROPORSI SHIFT PERIODE AKTIF
-// ==========================================
-function polarToCartesian(cx, cy, r, angleDeg) {
-  const rad = ((angleDeg - 90) * Math.PI) / 180;
-  return {
-    x: cx + r * Math.cos(rad),
-    y: cy + r * Math.sin(rad),
-  };
-}
-
-function buatArcDonatPath(cx, cy, rOuter, rInner, startDeg, endDeg) {
-  const startOuter = polarToCartesian(cx, cy, rOuter, endDeg);
-  const endOuter = polarToCartesian(cx, cy, rOuter, startDeg);
-  const startInner = polarToCartesian(cx, cy, rInner, startDeg);
-  const endInner = polarToCartesian(cx, cy, rInner, endDeg);
-  const largeArc = endDeg - startDeg > 180 ? 1 : 0;
-
-  return [
-    `M ${startOuter.x.toFixed(2)} ${startOuter.y.toFixed(2)}`,
-    `A ${rOuter} ${rOuter} 0 ${largeArc} 0 ${endOuter.x.toFixed(2)} ${endOuter.y.toFixed(2)}`,
-    `L ${startInner.x.toFixed(2)} ${startInner.y.toFixed(2)}`,
-    `A ${rInner} ${rInner} 0 ${largeArc} 1 ${endInner.x.toFixed(2)} ${endInner.y.toFixed(2)}`,
-    "Z",
-  ].join(" ");
-}
-
-function renderDonutChartShift(rows, bulanDipilih) {
-  const svg = document.getElementById("shift-donut-chart");
-  const legendEl = document.getElementById("donut-chart-legend");
-  const statsEl = document.getElementById("donut-stats");
-  const labelEl = document.getElementById("donut-periode-label");
-  if (!svg) return;
-
-  const rekap = hitungRekapBarista(rows);
-  const totals = BARISTA_UTAMA.map(nama => {
-    const found = rekap.find(r => r.nama === nama);
-    const totalShift = found ? found.pagi + found.siang : 0;
-    return { nama, total: totalShift, warna: WARNA_BARISTA[nama] || "#4a2c18" };
-  });
-
-  const grandTotal = totals.reduce((acc, item) => acc + item.total, 0);
-
-  if (labelEl) {
-    labelEl.textContent =
-      bulanDipilih === "all"
-        ? "Total semua bulan (Pagi + Siang)"
-        : `Periode ${formatLabelBulan(bulanDipilih)}`;
-  }
-
-  if (!grandTotal) {
-    svg.innerHTML = `<circle cx="110" cy="110" r="68" fill="none" stroke="#e6dfd7" stroke-width="26"/>`;
-    if (statsEl) statsEl.innerHTML = `<p class="status">Belum ada data shift.</p>`;
-    return;
-  }
-
-  const cx = 110;
-  const cy = 110;
-  const rOuter = 90;
-  const rInner = 56;
-  let sudutMulai = 0;
-  let pathsHtml = "";
-
-  totals.forEach(item => {
-    const porsi = (item.total / grandTotal) * 360;
-    const sudutAkhir = sudutMulai + porsi;
-    const gap = porsi > 6 ? 1.5 : 0;
-
-    if (item.total > 0) {
-      if (porsi >= 359.9) {
-        pathsHtml += `<circle cx="${cx}" cy="${cy}" r="${(rOuter + rInner) / 2}" fill="none" stroke="${item.warna}" stroke-width="${rOuter - rInner}"><title>${escapeHTML(item.nama)}: ${item.total} shift</title></circle>`;
-      } else {
-        const d = buatArcDonatPath(cx, cy, rOuter, rInner, sudutMulai + gap / 2, sudutAkhir - gap / 2);
-        pathsHtml += `<path d="${d}" fill="${item.warna}"><title>${escapeHTML(item.nama)}: ${item.total} shift</title></path>`;
-      }
-    }
-
-    sudutMulai = sudutAkhir;
-  });
-
-  pathsHtml += `
-    <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="22" font-weight="800" fill="#2c180c">${grandTotal}</text>
-    <text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="11" font-weight="700" fill="#6b5e55">Total Shift</text>
-  `;
-
-  svg.innerHTML = pathsHtml;
-
-  if (legendEl) {
-    legendEl.innerHTML = totals
-      .map(
-        item =>
-          `<span class="legend-item"><span class="legend-dot" style="background:${item.warna}"></span>${escapeHTML(item.nama)}</span>`
-      )
-      .join("");
-  }
-
-  if (statsEl) {
-    statsEl.innerHTML = totals
-      .map(item => {
-        const persen = ((item.total / grandTotal) * 100).toFixed(1);
-        return `
-          <div class="donut-stat-row">
-            <span class="donut-stat-name">
-              <span class="legend-dot" style="background:${item.warna}"></span>
-              ${escapeHTML(item.nama)}
-            </span>
-            <span class="donut-stat-val">${item.total} (${persen}%)</span>
-          </div>
-        `;
-      })
-      .join("");
-  }
-}
-
-
-// ==========================================
-// HELPER STATUS
-// ==========================================
 function setStatus(pesan, isError = false) {
   if (!statusEl) return;
 
@@ -1126,3 +870,149 @@ const MUSIM = { ramadan: "2027-02-08", fitri: "2027-03-10" };
       <path class="jendela" d="M38 74V64a7 7 0 0 1 14 0v10zM38 104V94a7 7 0 0 1 14 0v10zM38 134v-10a7 7 0 0 1 14 0v10z"/>
     </svg>`);
 })();
+
+// ===== Dropdown kustom (select asli tetap dipakai di belakang layar) =====
+(function dropdownKeren() {
+  const tutupSemua = (kecuali) => {
+    document.querySelectorAll(".dd.buka").forEach((dd) => {
+      if (dd === kecuali) return;
+      dd.classList.remove("buka");
+      dd.parentElement.classList.remove("terbuka");
+      dd.querySelector(".dd-tombol").setAttribute("aria-expanded", "false");
+    });
+  };
+
+  ["filter-bulan", "filter-barista"].forEach((id) => {
+    const select = document.getElementById(id);
+    if (!select) return;
+    const bulan = id === "filter-bulan";
+
+    const dd = document.createElement("div");
+    dd.className = "dd " + (bulan ? "dd-bulan" : "dd-barista");
+    dd.innerHTML = `<button type="button" class="dd-tombol" aria-expanded="false">
+        <span class="dd-ikon" aria-hidden="true"></span>
+        <span class="dd-teks"></span><span class="dd-panah"></span>
+      </button><div class="dd-menu"></div>`;
+    select.classList.add("dd-asli");
+    select.tabIndex = -1;
+    select.after(dd);
+
+    const tombol = dd.querySelector(".dd-tombol");
+    const menu = dd.querySelector(".dd-menu");
+    const teks = dd.querySelector(".dd-teks");
+    const segarkan = () => {
+      teks.textContent = select.selectedOptions[0]?.textContent || "";
+    };
+
+    const isiMenu = () => {
+      menu.textContent = "";
+      [...select.options].forEach((opsi) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "dd-item";
+        if (opsi.value === "all") item.classList.add("semua");
+        if (opsi.value === select.value) item.classList.add("aktif");
+        item.textContent = opsi.textContent;
+        item.addEventListener("click", () => {
+          select.value = opsi.value;
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+          segarkan();
+          tutupSemua();
+          tombol.focus();
+        });
+        menu.appendChild(item);
+      });
+    };
+
+    tombol.addEventListener("click", () => {
+      tutupSemua(dd);
+      isiMenu();
+      const buka = dd.classList.toggle("buka");
+      dd.parentElement.classList.toggle("terbuka", buka);
+      tombol.setAttribute("aria-expanded", String(buka));
+    });
+
+    document.querySelector(`label[for="${id}"]`)?.addEventListener("click", (e) => {
+      e.preventDefault();
+      tombol.focus();
+    });
+    select.addEventListener("change", segarkan);
+    new MutationObserver(segarkan).observe(select, { childList: true });
+    segarkan();
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".dd")) tutupSemua();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") tutupSemua();
+  });
+})();
+
+// ===== Hero Hari Ini & Besok =====
+function renderKartuSaya() {
+  const wadah = document.getElementById("kartu-hari");
+  if (!wadah || !semuaJadwal.length) return;
+
+  const baca = (item, k, K) => String(item?.[k] ?? item?.[K] ?? "").trim() || "-";
+  const cari = (tgl) => semuaJadwal.find((i) => baca(i, "tanggal", "Tanggal").startsWith(tgl));
+  const hari = hariIni();
+  const besok = new Date(Date.parse(hari) + 86400000).toISOString().slice(0, 10);
+  const label = (tgl) => new Intl.DateTimeFormat("id-ID", {
+    weekday: "long", day: "numeric", month: "long", timeZone: "UTC"
+  }).format(new Date(tgl));
+  const [j, m] = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+  }).format(new Date()).split(":").map(Number);
+  const jam = j + m / 60;
+
+  const ikon = {
+    Pagi: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+    Siang: '<path d="M7 18a5 5 0 0 1 10 0M2 18h20M12 7v3M5 11l2 2M19 11l-2 2M6 22h12"/>'
+  };
+
+  const hariItem = cari(hari);
+  const shift = (nama, mulai, selesai) => {
+    const orang = baca(hariItem, nama.toLowerCase(), nama);
+    const aktif = jam >= mulai && jam < selesai;
+    const status = aktif ? "Sedang bertugas" : jam < mulai ? "Segera" : "Selesai";
+    const persen = Math.min(100, Math.max(0, ((jam - mulai) / (selesai - mulai)) * 100));
+    return `
+      <div class="hr-shift hr-${nama.toLowerCase()} ${aktif ? "aktif" : ""}">
+        <div class="hr-atas">
+          <svg viewBox="0 0 24 24" aria-hidden="true">${ikon[nama]}</svg>
+          <span>${nama}</span><em>${status}</em>
+        </div>
+        <strong>${escapeHTML(orang)}</strong>
+        <small>${String(mulai).padStart(2, "0")}.00 – ${selesai}.00</small>
+        <div class="hr-bar"><i style="width:${persen}%"></i></div>
+      </div>`;
+  };
+
+  const b = cari(besok);
+  wadah.innerHTML = `
+    <div class="hr">
+      <div class="hr-judul">
+        <div><span>Hari Ini</span><h3>${label(hari)}</h3></div>
+        <svg class="hr-cangkir" viewBox="0 0 48 48" aria-hidden="true">
+          <path class="uap" d="M16 16c-4-5 4-6 0-12M24 16c-4-5 4-6 0-12M32 16c-4-5 4-6 0-12"/>
+          <path d="M8 22h30v8a12 12 0 0 1-12 12h-6A12 12 0 0 1 8 30zM38 25h2a5 5 0 0 1 0 10h-4"/>
+        </svg>
+      </div>
+      ${hariItem
+        ? `<div class="hr-duo">${shift("Pagi", 6, 14)}${shift("Siang", 14, 22)}</div>
+           <div class="hr-libur">
+             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500zM15 3h5l-5 6h5"/></svg>
+             <span>Libur hari ini<b>${escapeHTML(baca(hariItem, "libur", "Libur"))}</b></span>
+             <em>Selamat istirahat</em>
+           </div>`
+        : "<p>Belum ada jadwal hari ini.</p>"}
+      <div class="hr-besok">
+        <span>Besok<small>${label(besok)}</small></span>
+        ${b ? `<span>Pagi<b>${escapeHTML(baca(b, "pagi", "Pagi"))}</b></span>
+        <span>Siang<b>${escapeHTML(baca(b, "siang", "Siang"))}</b></span>
+        <span>Libur<b>${escapeHTML(baca(b, "libur", "Libur"))}</b></span>` : "<span>Belum ada jadwal</span>"}
+      </div>
+    </div>`;
+}
+setInterval(renderKartuSaya, 60000);

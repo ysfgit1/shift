@@ -1078,60 +1078,21 @@ body {
 /* ==========================================
    CHARTS GRID - BAR & DONAT
    ========================================== */
-.charts-grid {
-  margin-top: 20px;
-  display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  gap: 18px;
-}
+
 
 @media (max-width: 860px) {
-  .charts-grid {
-    grid-template-columns: 1fr;
-  }
+  
 }
 
-.chart-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 18px 20px;
-  box-shadow: var(--shadow);
-  min-width: 0;
-}
 
-.chart-header {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px dashed #dfd3c3;
-}
 
-.chart-header h3 {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 800;
-  color: var(--espresso);
-}
 
-.chart-sub {
-  margin: 2px 0 0;
-  font-size: 0.78rem;
-  color: var(--muted);
-}
 
-.chart-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--espresso-dark);
-}
+
+
+
+
+
 
 .legend-item {
   display: inline-flex;
@@ -1147,77 +1108,28 @@ body {
   flex-shrink: 0;
 }
 
-.chart-wrap {
-  width: 100%;
-  overflow: hidden;
-}
 
-#shift-bar-chart {
-  width: 100%;
-  height: auto;
-  display: block;
-}
 
-.donut-layout {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
 
-#shift-donut-chart {
-  width: 170px;
-  max-width: 100%;
-  height: auto;
-  flex-shrink: 0;
-}
 
-.donut-stats {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
 
-.donut-stat-row {
-  background: var(--surface-soft);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 8px 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.83rem;
-}
 
-.donut-stat-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 800;
-  color: var(--espresso-dark);
-}
 
-.donut-stat-val {
-  font-weight: 700;
-  color: var(--muted);
-  white-space: nowrap;
-}
+
+
+
+
+
+
+
+
 
 @media (max-width: 560px) {
-  .chart-card {
-    padding: 15px 14px;
-    border-radius: 15px;
-  }
+  
 
-  .donut-layout {
-    flex-direction: column;
-  }
+  
 
-  #shift-donut-chart {
-    width: 155px;
-  }
+  
 }
 
 /* ==========================================
@@ -1237,7 +1149,6 @@ body {
   .no-print,
   .btn-share-card,
   #jadwal-list,
-  .charts-grid,
   .col-email,
   .col-sync,
   .col-flag {
@@ -1407,7 +1318,6 @@ body {
   }
 
   [data-tema="ramadan"] .controls,
-  [data-tema="ramadan"] .chart-card,
   [data-tema="ramadan"] .footer-card,
   [data-tema="ramadan"] .card {
     background: #fbf6e9;
@@ -1487,4 +1397,131 @@ body {
     font-size: 0.62rem;
     letter-spacing: -0.03em;
   }
+}
+
+/* ===== Dropdown kustom ===== */
+.control-item select.dd-asli { display: none; }
+.controls { position: relative; z-index: 20; overflow: visible; }
+.control-item.terbuka { position: relative; z-index: 30; }
+.dd {
+  --dd-gelap: #4a2c18; --dd-aksen: #b45309; --dd-lembut: #fbeedb; --dd-garis: #d9ab6c;
+  position: relative;
+}
+[data-tema="ramadan"] .dd { --dd-gelap: #0f3d2e; --dd-aksen: #1f7a5a; --dd-lembut: #eef5e4; --dd-garis: #d4a94a; }
+.dd-tombol {
+  width: 100%; display: flex; align-items: center; gap: 10px;
+  padding: 13px 16px; cursor: pointer; text-align: left;
+  font-family: inherit; font-size: 0.98rem; font-weight: 700; line-height: 1.3; color: var(--dd-gelap);
+  background: linear-gradient(110deg, #fff9ee, var(--dd-lembut));
+  border: 1.5px solid var(--dd-garis); border-radius: 16px;
+}
+.dd-teks { flex: 1; }
+.dd-panah {
+  width: 8px; height: 8px; margin-bottom: 4px;
+  border: solid var(--dd-aksen); border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg); transition: transform 0.2s;
+}
+.dd.buka .dd-tombol { border-color: var(--dd-aksen); box-shadow: 0 0 0 4px rgba(180, 83, 9, 0.18); }
+.dd.buka .dd-panah { transform: rotate(225deg); margin-bottom: -4px; }
+.dd-menu {
+  position: absolute; top: calc(100% + 8px); left: 0; right: 0;
+  display: none; gap: 6px; padding: 10px;
+  max-height: 320px; overflow-y: auto;
+  background: #fffaf1; border: 1.5px solid var(--dd-garis); border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(44, 24, 12, 0.28);
+}
+.dd.buka .dd-menu { display: grid; animation: dd-muncul 0.18s ease-out; }
+.dd-bulan .dd-menu { grid-template-columns: repeat(2, 1fr); }
+.dd-item {
+  padding: 11px 10px; cursor: pointer; font: inherit; font-weight: 650;
+  color: var(--dd-gelap); background: var(--dd-lembut);
+  border: 1px solid transparent; border-radius: 12px;
+}
+.dd-item.semua { grid-column: 1 / -1; }
+.dd-item:hover, .dd-item:focus-visible { border-color: var(--dd-aksen); outline: none; }
+.dd-item.aktif { background: var(--dd-gelap); color: #fff4e2; }
+.dd-item.aktif::after { content: " ✓"; }
+@keyframes dd-muncul { from { opacity: 0; transform: translateY(-6px); } }
+
+/* Ikon SVG dan lebar menu bulan */
+.dd-ikon { width: 22px; height: 22px; flex-shrink: 0; background: center / contain no-repeat; }
+.dd-bulan .dd-ikon { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%23B47A2E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 11h18'/%3E%3C/svg%3E"); }
+.dd-barista .dd-ikon { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%23B47A2E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M5 21v-2a7 7 0 0 1 14 0v2'/%3E%3C/svg%3E"); }
+.dd-bulan .dd-menu {
+  right: auto;
+  width: max(100%, 310px);
+  box-sizing: border-box;
+  max-height: 390px;
+  overflow-x: hidden;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.dd-bulan .dd-item { white-space: nowrap; padding: 10px 4px; font-size: 0.9rem; }
+
+/* Rekap pola per bulan (Semua Bulan) */
+.rekap-pola { margin-top: 10px; padding: 12px 14px; border: 1px solid #ead9c2; border-radius: 12px; background: #fffaf1; }
+.rekap-pola h4 { margin: 0 0 6px; color: #4a2c18; }
+.rekap-pola p { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0; font-size: 0.85rem; line-height: 1.5; }
+.rekap-pola .cal-legend-dot { flex-shrink: 0; margin-top: 4px; }
+
+/* Rekap semua bulan dua kolom */
+.rekap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.rekap-grid .rekap-pola { margin-top: 0; padding: 10px; }
+.rekap-grid .rekap-pola p { font-size: 0.78rem; gap: 6px; }
+.rekap-grid .rekap-pola .cal-legend-dot { width: 10px; height: 10px; }
+
+/* ===== Hero Hari Ini & Besok ===== */
+.kartu-hari { margin: 18px 0; }
+.hr {
+  padding: 20px; border-radius: 28px; color: #fff4e2;
+  background: radial-gradient(circle at 90% 0, rgba(255,190,90,.35), transparent 45%),
+    linear-gradient(145deg, #2a160c, #5a3119);
+  border: 1px solid #d9ab6c; box-shadow: 0 18px 40px rgba(44,24,12,.3);
+}
+.hr-judul { display: flex; justify-content: space-between; align-items: center; }
+.hr-judul span { font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; color: #ffc978; }
+.hr-judul h3 { margin: 4px 0 0; font-size: 1.5rem; color: inherit; }
+.hr-cangkir { width: 58px; height: 58px; fill: none; stroke: #ffc978; stroke-width: 2.5; stroke-linecap: round; }
+.hr-cangkir .uap { opacity: .7; animation: uap 2.4s ease-in-out infinite; }
+@keyframes uap { 50% { transform: translateY(-3px); opacity: .25; } }
+.hr-duo { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin-top: 16px; }
+.hr-shift { padding: 14px; border-radius: 20px; color: #2c180c; }
+.hr-pagi { background: linear-gradient(160deg, #fff2c6, #ffc56b); }
+.hr-siang { background: linear-gradient(160deg, #ffe0cc, #f29a6b); }
+.hr-shift.aktif { box-shadow: 0 0 0 3px #fff, 0 0 26px rgba(255,210,120,.8); }
+.hr-atas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 700; }
+.hr-atas svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.hr-atas em { margin-left: auto; font-style: normal; font-size: .65rem; padding: 3px 8px; border-radius: 99px; background: rgba(255,255,255,.7); }
+.hr-shift strong { display: block; margin-top: 10px; font-size: clamp(1.8rem, 8vw, 3rem); line-height: 1.1; }
+.hr-bar { height: 6px; margin-top: 10px; border-radius: 9px; background: rgba(44,24,12,.18); overflow: hidden; }
+.hr-bar i { display: block; height: 100%; background: #4a2c18; }
+.hr-libur { margin: 12px 0; }
+.hr-besok {
+  display: grid; grid-template-columns: 1.4fr repeat(3,1fr); gap: 8px; align-items: center;
+  padding: 12px; border-radius: 16px; background: rgba(255,255,255,.09); font-size: .75rem;
+}
+.hr-besok b, .hr-besok small { display: block; }
+.hr-besok b { font-size: .95rem; }
+.hr-besok span:first-child { font-weight: 700; color: #ffc978; }
+[data-tema="ramadan"] .hr {
+  background: radial-gradient(circle at 90% 0, rgba(255,226,154,.3), transparent 45%),
+    linear-gradient(145deg, #071a14, #14503c);
+  border-color: #d4a94a;
+}
+@media (prefers-reduced-motion: reduce) { .hr-cangkir .uap { animation: none; } }
+
+/* Kartu libur */
+.hr-libur {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+  border-radius: 20px; color: #123d2a;
+  background: linear-gradient(110deg, #e3f6df, #a9dcb5);
+}
+.hr-libur svg { width: 34px; height: 34px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hr-libur span { font-size: .75rem; font-weight: 700; }
+.hr-libur b { display: block; font-size: 1.5rem; line-height: 1.2; }
+.hr-libur em { margin-left: auto; font-style: normal; font-size: .72rem; padding: 5px 10px; border-radius: 99px; background: rgba(255,255,255,.7); text-align: center; }
+
+/* Label status di HP: sejajar di kedua kartu */
+@media (max-width: 600px) {
+  .hr-atas em { flex-basis: 100%; margin-left: 0; width: fit-content; flex-basis: auto; order: 3; }
+  .hr-atas::after { content: ""; order: 2; flex-basis: 100%; }
 }
