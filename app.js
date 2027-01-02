@@ -630,6 +630,7 @@ function renderKalenderBulanan(rows, bulanDipilih) {
   const selKosong = Array.from({ length: offsetSenin }, () => `<div class="cal-empty"></div>`).join("");
 
   const tanggalTargetBulanIni = [];
+  const tukarJumat = [];
   const selTanggal = Array.from({ length: jumlahHari }, (_, idx) => {
     const tglAngka = idx + 1;
     const tglPadded = String(tglAngka).padStart(2, "0");
@@ -637,18 +638,28 @@ function renderKalenderBulanan(rows, bulanDipilih) {
     const item = petaPerTanggal.get(ymd);
     const isTarget = item ? adalahTanggalTargetKombo(item) : false;
 
+    const nama = (kunci, Kunci) => String(item?.[kunci] ?? item?.[Kunci] ?? "").trim();
+    const pagi = nama("pagi", "Pagi");
+    const siang = nama("siang", "Siang");
+    const libur = nama("libur", "Libur");
+    // Pola tukar: hanya hari Jumat
+    const isTukar =
+      new Date(Date.UTC(tahun, bulanIndex, tglAngka)).getUTCDay() === 5 &&
+      pagi === "Diki" && siang === "Yusuf" && libur === "Ahmad";
+    if (isTukar) tukarJumat.push(ymd);
+
     if (isTarget) {
       tanggalTargetBulanIni.push(ymd);
     }
 
     const labelJudul = isTarget
       ? `${ymd} - Target: Yusuf Pagi, Ahmad Siang, Diki Libur`
-      : ymd;
+      : `${ymd} - Pagi ${pagi}, Siang ${siang}, Libur ${libur}`;
 
     return `
-      <div class="cal-day ${isTarget ? "is-target" : ""}" title="${escapeHTML(labelJudul)}">
+      <div class="cal-day ${isTarget ? "is-target" : ""} ${isTukar ? "is-tukar" : ""}" title="${escapeHTML(labelJudul)}">
         <span class="cal-num">${tglAngka}</span>
-        <span class="cal-tag">${isTarget ? "Target" : (item ? "Shift" : "-")}</span>
+        <span class="cal-tag">${item ? `${escapeHTML(pagi)}<br>${escapeHTML(siang)}` : "-"}</span>
       </div>
     `;
   }).join("");
@@ -656,20 +667,27 @@ function renderKalenderBulanan(rows, bulanDipilih) {
   return `
     <div class="cal-legend">
       <span class="cal-legend-dot"></span>
-      <span>Highlight: <strong>Pagi = Yusuf</strong>, <strong>Siang = Ahmad</strong>, <strong>Libur = Diki</strong></span>
+      <span><strong>Pola utama</strong>: Pagi Yusuf, Siang Ahmad, Libur Diki</span>
     </div>
+    <div class="cal-legend">
+      <span class="cal-legend-dot tukar"></span>
+      <span><strong>Tukar Jumat</strong>: Pagi Diki, Siang Yusuf, Libur Ahmad</span>
+    </div>
+    <div class="cal-legend">Di tiap tanggal: nama atas Pagi, nama bawah Siang.</div>
     <div class="cal-grid">
       ${namaHariSingkat.map(h => `<div class="cal-dow">${escapeHTML(h)}</div>`).join("")}
       ${selKosong}
       ${selTanggal}
     </div>
     <div class="target-list">
-      <strong>Tanggal Target (${escapeHTML(formatLabelBulan(bulanDipilih))}):</strong>
+      <strong>Pola utama (${escapeHTML(formatLabelBulan(bulanDipilih))})</strong>
       ${
         tanggalTargetBulanIni.length
-          ? escapeHTML(tanggalTargetBulanIni.join(", "))
+          ? "pada tanggal: " + tanggalTargetBulanIni.map(t => t.slice(8)).join(" • ")
           : "Tidak ada pada bulan ini."
       }
+      <br><strong>Tukar Jumat</strong>
+      ${tukarJumat.length ? "pada tanggal: " + tukarJumat.map(t => t.slice(8)).join(" • ") : "Tidak ada pada bulan ini."}
     </div>
   `;
 }
@@ -1051,3 +1069,60 @@ if (shareBtn) {
 // JALANKAN APLIKASI
 // ==========================================
 muatJadwal2027();
+
+// ===== Tema Ramadan (aktif H-2 sampai sehari sebelum Idul Fitri) =====
+// Tanggal perkiraan, sesuaikan setelah sidang isbat
+const MUSIM = { ramadan: "2027-02-08", fitri: "2027-03-10" };
+
+(function temaRamadan() {
+  // Uji coba: tambahkan ?tema=ramadan&jam=19&hari=12 di alamat web
+  const uji = new URLSearchParams(location.search);
+  const hariKe = (tgl) =>
+    Math.round((Date.parse(tgl) - Date.parse(MUSIM.ramadan)) / 86400000) + 1;
+  const t = hariIni();
+  const paksa = uji.get("tema") === "ramadan";
+  const header = document.querySelector(".header");
+
+  // H-2 = hari ke -1
+  if (!header || !(paksa || (hariKe(t) >= -1 && t < MUSIM.fitri))) return;
+
+  let hari = Number(uji.get("hari")) || hariKe(t);
+  if (paksa && (hari < 1 || hari > 30)) hari = 1;
+
+  const jam = uji.has("jam")
+    ? Number(uji.get("jam"))
+    : Number(new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Jakarta", hour: "2-digit", hourCycle: "h23"
+      }).format(new Date()));
+
+  const langit =
+    jam >= 3 && jam < 6 ? "subuh" :
+    jam >= 6 && jam < 15 ? "siang" :
+    jam >= 15 && jam < 19 ? "senja" : "malam";
+
+  document.documentElement.dataset.tema = "ramadan";
+  document.documentElement.dataset.langit = langit;
+
+  // Bentuk bulan sesuai hari: sabit, penuh di pertengahan, lalu sabit lagi
+  const fase = (Math.min(Math.max(hari, 2), 30) - 1) / 29.5;
+  const k = Math.cos(2 * Math.PI * fase);
+  const bentuk = `M20 5A15 15 0 0 1 20 35A${15 * Math.abs(k)} 15 0 0 ${k > 0 ? 0 : 1} 20 5Z`;
+  // Miring seperti referensi; sisi terang berbalik setelah pertengahan bulan
+  const arah = fase < 0.5 ? "translate(40 0) scale(-1 1)" : "";
+  const label = hari < 1 ? "Menyambut Ramadan" : `Ramadan hari ke-${hari}`;
+
+  header.insertAdjacentHTML("beforeend", `
+    <p class="label-ramadan">${label}</p>
+    <svg class="hilal no-print" viewBox="0 0 40 40" aria-hidden="true">
+      <g class="bulan" transform="rotate(-45 20 20)">
+        <circle cx="20" cy="20" r="15" fill="#fff" opacity=".12"/>
+        <path d="${bentuk}" fill="#ffe29a" transform="${arah}"/>
+      </g>
+      <circle class="matahari" cx="20" cy="20" r="15" fill="#ffc933"/>
+    </svg>
+    <svg class="menara no-print" viewBox="0 0 90 150" aria-hidden="true">
+      <path fill="#0b1f1a" d="M25 150V48h40v102zM19 48h52v-9H19zM30 39q15-36 30 0z"/>
+      <path stroke="#ffe29a" stroke-width="2" d="M45 12V1"/>
+      <path class="jendela" d="M38 74V64a7 7 0 0 1 14 0v10zM38 104V94a7 7 0 0 1 14 0v10zM38 134v-10a7 7 0 0 1 14 0v10z"/>
+    </svg>`);
+})();

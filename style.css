@@ -1327,3 +1327,164 @@ body {
     gap: 10px !important;
   }
 }
+
+/* ===== Tema Ramadan ===== */
+.label-ramadan { margin: 8px 0; color: #ffe29a; font-weight: 700; }
+
+@media screen {
+  :root[data-tema="ramadan"] { --bg: #f7f1df; --border: #d9bd74; }
+
+  [data-tema="ramadan"] .header {
+    background: linear-gradient(var(--atas), var(--bawah));
+    padding-bottom: 28px;
+  }
+  [data-langit="subuh"] { --atas: #0d1b3d; --bawah: #4a5a8a; }
+  [data-langit="siang"] { --atas: #0f4c5c; --bawah: #1f7a63; }
+  [data-langit="senja"] { --atas: #2a1b5c; --bawah: #a8466b; }
+  [data-langit="malam"] { --atas: #050b1f; --bawah: #143d33; }
+
+  [data-tema="ramadan"] .header h1,
+  [data-tema="ramadan"] .header h2,
+  [data-tema="ramadan"] .header h3 {
+    color: #fff8e1;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+  }
+
+  .hilal, .menara { position: absolute; z-index: -1; pointer-events: none; }
+  .hilal { top: 12px; right: 14px; width: 44px; height: 44px; }
+  .menara { left: 6px; bottom: 0; width: 60px; height: 100px; opacity: 0.9; }
+  .menara .jendela { fill: #3f5a52; }
+
+  [data-langit="malam"] .menara .jendela,
+  [data-langit="subuh"] .menara .jendela,
+  [data-langit="senja"] .menara .jendela { fill: #ffd166; }
+
+  /* Bintang hanya saat gelap */
+  [data-langit="malam"] .header::after,
+  [data-langit="subuh"] .header::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(1.5px 1.5px at 12% 22%, #fff 99%, transparent),
+      radial-gradient(1px 1px at 28% 62%, #fff 99%, transparent),
+      radial-gradient(1.5px 1.5px at 66% 14%, #fff 99%, transparent),
+      radial-gradient(1px 1px at 82% 58%, #fff 99%, transparent),
+      radial-gradient(1px 1px at 92% 78%, #fff 99%, transparent);
+    animation: kelip 3s ease-in-out infinite alternate;
+  }
+
+  [data-tema="ramadan"] .card { border-color: #d4a94a; }
+}
+
+@media print { .label-ramadan { display: none; } }
+@media (prefers-reduced-motion: reduce) { .header::after { animation: none !important; } }
+@keyframes kelip { to { opacity: 0.35; } }
+
+/* ===== Ramadan: posisi menara + tema seluruh halaman ===== */
+@media screen {
+  /* Sediakan ruang khusus di bawah header untuk menara */
+  [data-tema="ramadan"] .header { padding-bottom: 136px; }
+  .menara { left: auto; right: 22px; width: 78px; height: 130px; opacity: 1; }
+  .menara path:first-child { fill: #071512; stroke: #d4a94a; stroke-width: 1; }
+  .label-ramadan { position: absolute; left: 24px; bottom: 24px; margin: 0; font-size: 1.1rem; }
+
+  [data-tema="ramadan"] body {
+    background:
+      radial-gradient(1.5px 1.5px at 20% 30%, #ffe29a 99%, transparent) 0 0 / 190px 230px,
+      radial-gradient(1px 1px at 70% 75%, #fff8e1 99%, transparent) 0 0 / 140px 170px,
+      #0c2a22;
+  }
+
+  /* Untaian lentera di atas halaman */
+  [data-tema="ramadan"] .container::before {
+    content: "";
+    display: block;
+    height: 54px;
+    margin: -16px 0 6px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='54'%3E%3Cpath d='M0 3Q45 17 90 3' fill='none' stroke='%23d4a94a'/%3E%3Cpath d='M45 10v9' stroke='%23d4a94a'/%3E%3Cpath d='M37 27l8-8 8 8v14l-8 8-8-8z' fill='%23ffd166' stroke='%23b8862b' stroke-width='2'/%3E%3C/svg%3E") repeat-x center top;
+  }
+
+  [data-tema="ramadan"] .controls,
+  [data-tema="ramadan"] .chart-card,
+  [data-tema="ramadan"] .footer-card,
+  [data-tema="ramadan"] .card {
+    background: #fbf6e9;
+    border: 2px solid #d4a94a;
+  }
+
+  [data-tema="ramadan"] .card .tgl { background: #0f3d2e; color: #ffe29a; }
+
+  [data-tema="ramadan"] .btn-share,
+  [data-tema="ramadan"] .btn-share-card {
+    background: linear-gradient(110deg, #0f3d2e, #1f7a5a);
+    border-color: #d4a94a;
+    color: #fff8e1;
+  }
+
+  [data-tema="ramadan"] .control-item label { color: #0f3d2e; }
+}
+
+/* ===== Ramadan: rapikan kotak tanggal dan lentera ===== */
+@media screen {
+  [data-tema="ramadan"] .card .tgl {
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 10px;
+  }
+  [data-tema="ramadan"] .container::before {
+    background-size: 90px 54px;
+    background-repeat: round no-repeat;
+  }
+}
+
+/* Lentera tepi utuh: susun mulai dari kiri */
+@media screen {
+  [data-tema="ramadan"] .container::before { background-position: left top; }
+}
+
+/* Siang hari: hilal berganti matahari */
+.hilal .matahari { display: none; }
+[data-langit="siang"] .hilal .matahari { display: inline; }
+[data-langit="siang"] .hilal .bulan { display: none; }
+[data-langit="siang"] .hilal {
+  border-radius: 50%;
+  box-shadow: 0 0 18px 6px rgba(255, 201, 51, 0.55);
+}
+
+/* Cahaya matahari menempel, tanpa cincin gelap */
+[data-langit="siang"] .hilal {
+  box-shadow: none;
+  filter: drop-shadow(0 0 10px rgba(255, 201, 51, 0.85));
+}
+
+/* ===== Kalender: nama shift dan pola tukar Jumat ===== */
+.cal-day .cal-tag { font-size: 0.6rem; line-height: 1.3; }
+.cal-day.is-tukar { background: #ede9fe; border: 1.5px solid #7c3aed; }
+.cal-day.is-tukar .cal-num,
+.cal-day.is-tukar .cal-tag { color: #5b21b6; }
+.cal-legend-dot.tukar { background: #ede9fe; border-color: #7c3aed; }
+
+/* Warna tukar Jumat mengikuti tema: cokelat kopi, hijau saat Ramadan */
+.cal-day.is-tukar,
+.cal-legend-dot.tukar { background: #6b3f24; border-color: #4a2c18; }
+.cal-day.is-tukar .cal-num,
+.cal-day.is-tukar .cal-tag { color: #fff4e2; }
+[data-tema="ramadan"] .cal-day.is-tukar,
+[data-tema="ramadan"] .cal-legend-dot.tukar { background: #0f3d2e; border-color: #d4a94a; }
+
+/* ===== Kalender di HP tegak: nama tampil utuh ===== */
+@media (max-width: 600px) {
+  .cal-grid { gap: 3px; margin: 0 -10px; }
+  .cal-day { padding: 5px 1px; text-align: center; align-items: center; }
+  .cal-day .cal-tag {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: nowrap;
+    font-size: 0.62rem;
+    letter-spacing: -0.03em;
+  }
+}
