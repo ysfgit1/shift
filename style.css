@@ -134,133 +134,70 @@ body {
   text-shadow: 0 2px 12px rgba(248, 232, 9, 0.521);
 }
 
-/* Status pill */
+/* Status pill dengan cahaya berjalan di lis */
+@property --sudut {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
 .header .status {
+  --isi: #fff8ec;
   position: relative;
   z-index: 1;
-
   display: inline-flex;
   align-items: center;
   gap: 10px;
-
   width: fit-content;
   max-width: 100%;
-
   margin: 0;
   padding: 9px 16px;
-
-  color: #030200;
-  background: linear-gradient(
-    120deg,
-    rgba(43, 180, 20, 0.85),
-    rgba(210, 35, 35, 0.85),
-    rgba(255, 255, 255, 0.95)
-  );
-
-  border: 1px solid rgba(255, 220, 155, 0.28);
+  color: #2c180c;
+  border: 2px solid transparent;
   border-radius: 999px;
-
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-
+  background:
+    linear-gradient(var(--isi), var(--isi)) padding-box,
+    conic-gradient(from var(--sudut),
+      #e6c58f 0 70%, #d97706, #16a34a, #e6c58f) border-box;
   font-size: 0.86rem;
   font-weight: 650;
   line-height: 1.4;
-
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  animation: keliling 2.5s linear infinite;
 }
 
-/* Golden radar indicator */
+.header .status.is-error {
+  --isi: #991b1b;
+}
+
+/* Radar mini */
 .header .status::before {
   content: "";
-  display: block;
-
-  width: 9px;
-  height: 9px;
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
-
-  background: #F4C45E;
   border-radius: 50%;
-
-  box-shadow:
-    0 0 0 4px rgba(244, 196, 94, 0.12),
-    0 0 12px rgba(244, 196, 94, 0.65);
-
-  position: relative;
-  animation: radar-blink 1.8s ease-in-out infinite;
+  background:
+    radial-gradient(circle,
+      #bbf7d0 0 2px,
+      transparent 2.5px 4.5px,
+      rgba(187, 247, 208, 0.45) 5px 5.5px,
+      transparent 6px),
+    conic-gradient(
+      transparent 0 55%,
+      rgba(74, 222, 128, 0.9) 99%,
+      #bbf7d0 100%),
+    #14532d;
+  box-shadow: 0 0 0 1.5px #16a34a, 0 0 8px rgba(22, 163, 74, 0.6);
+  animation: sapu 1.8s linear infinite;
 }
 
-/* Radar pulse animation */
-.header .status {
-  position: relative;
+@keyframes keliling {
+  to { --sudut: 360deg; }
 }
 
-.header .status::before {
-  isolation: isolate;
-}
-
-.header .status::after {
-  content: "";
-  position: absolute;
-
-  left: 16px;
-  top: 50%;
-
-  width: 9px;
-  height: 9px;
-
-  border: 1px solid rgba(244, 196, 94, 0.8);
-  border-radius: 50%;
-
-  transform: translateY(-50%);
-  animation: radar-wave 1.8s ease-out infinite;
-
-  pointer-events: none;
-}
-
-@keyframes radar-blink {
-  0%, 100% {
-    opacity: 1;
-    box-shadow:
-      0 0 0 4px rgba(244, 196, 94, 0.12),
-      0 0 12px rgba(244, 196, 94, 0.65);
-  }
-
-  50% {
-    opacity: 0.45;
-    box-shadow:
-      0 0 0 2px rgba(244, 196, 94, 0.05),
-      0 0 4px rgba(244, 196, 94, 0.25);
-  }
-}
-
-@keyframes radar-wave {
-  0% {
-    transform: translateY(-50%) scale(1);
-    opacity: 0.8;
-  }
-
-  100% {
-    transform: translateY(-50%) scale(3.5);
-    opacity: 0;
-  }
-}
-
-/* Animasi teks status */
-.header .status {
-  animation: status-text-pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes status-text-pulse {
-  0%, 100% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: 0.45;
-  }
+@keyframes sapu {
+  to { transform: rotate(360deg); }
 }
 
 /* External status */
