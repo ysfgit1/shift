@@ -25,6 +25,10 @@ const WARNA_BARISTA = {
 let semuaJadwal = [];
 let sudahSetDefaultBulan = false;
 
+// Tanggal hari ini (WIB) dalam format YYYY-MM-DD
+const hariIni = () =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+
 const NAMA_BULAN = {
   "01": "Januari",
   "02": "Februari",
@@ -258,8 +262,8 @@ function isiOpsiBulan(rows) {
   if (!sudahSetDefaultBulan) {
     sudahSetDefaultBulan = true;
 
-    if (kodeUnik.includes("2027-01")) {
-      bulanSelect.value = "2027-01";
+    if (kodeUnik.includes(hariIni().slice(0, 7))) {
+      bulanSelect.value = hariIni().slice(0, 7);
     } else if (kodeUnik.length) {
       bulanSelect.value = kodeUnik[0];
     } else {
@@ -540,7 +544,7 @@ function renderJadwal(rows, baristaDipilih = "all") {
           data-libur="${escapeHTML(libur)}"
           data-catatan="${escapeHTML(catatan)}"
         >
-          Bagikan Hari Ini
+          Bagikan Tanggal Ini
         </button>
 
       </article>
@@ -1029,13 +1033,16 @@ if (listEl) {
 
 if (shareBtn) {
   shareBtn.addEventListener("click", async () => {
-    const tersaring = dapatkanJadwalTersaringAktif();
-    if (!tersaring.length) {
-      setStatus("Tidak ada jadwal harian untuk dibagikan.", true);
+    const item = semuaJadwal.find(i =>
+      String(i.tanggal ?? i.Tanggal ?? "").startsWith(hariIni())
+    );
+
+    if (!item) {
+      setStatus("Jadwal hari ini tidak ditemukan.", true);
       return;
     }
 
-    await kirimShareTeks(susunTeksShareHarian(tersaring[0]));
+    await kirimShareTeks(susunTeksShareHarian(item));
   });
 }
 
